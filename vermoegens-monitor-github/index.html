@@ -8,7 +8,7 @@
 :root{--bg:#07111f;--panel:#0f1d2e;--line:#27435e;--text:#f4f7fb;--muted:#9eb4ca;--green:#20d37a;--red:#ff4d6d;--blue:#2eb6ff}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top left,#10233a,#06101d 45%,#030812);color:var(--text);font-family:Inter,Segoe UI,Arial,sans-serif}
 .wrap{max-width:1500px;margin:0 auto;padding:26px}header{display:flex;justify-content:space-between;margin-bottom:22px}h1{margin:0;font-size:34px}.sub{margin-top:8px;display:flex;gap:12px}.navtab{color:#56a9ff;font-weight:700;cursor:pointer;padding:4px 10px;border-radius:8px;border:1px solid transparent}.navtab:hover{border-color:#27435e}.navtab.active{background:#10233a;border-color:#27435e}.clock{text-align:right;font-size:34px;font-weight:800}.updated{font-size:14px;color:var(--muted);margin-top:5px}
-.cards{display:grid;grid-template-columns:2.2fr 2.2fr 1fr;gap:16px;margin-bottom:18px}.card,.panel{background:linear-gradient(180deg,var(--panel),#091625);border:1px solid var(--line);border-radius:18px;overflow:hidden}.card{padding:18px 20px}.grid{display:grid;grid-template-columns:2.15fr 1fr;gap:16px}.panel h2{font-size:24px;margin:0;padding:20px 22px;border-bottom:1px solid var(--line)}
+.cards{display:grid;grid-template-columns:2.2fr 2.2fr 1fr;gap:16px;margin-bottom:18px}.card,.panel{background:linear-gradient(180deg,var(--panel),#091625);border:1px solid var(--line);border-radius:18px;overflow:hidden}.card{padding:18px 20px}.marketOverview{margin-top:18px}.marketTableWrap{overflow-x:auto}.marketTableWrap table{min-width:660px}.marketTableWrap td:not(:first-child){white-space:nowrap}.panel h2{font-size:24px;margin:0;padding:20px 22px;border-bottom:1px solid var(--line)}
 table{width:100%;border-collapse:collapse}th{color:#b8c9dc;font-size:13px;text-align:right;padding:13px 14px;background:#0d1a2a}th:first-child{text-align:left}td{padding:13px 14px;border-top:1px solid rgba(91,126,160,.35);text-align:right;font-weight:750}td:first-child{text-align:left}
 .name{display:flex;gap:12px;align-items:center}.badge{width:28px;height:28px;border-radius:50%;background:var(--blue);display:grid;place-items:center;color:#001726;font-weight:900;font-size:12px;flex:none}.isin{display:block;color:#8fb1d0;font-size:12px;margin-top:3px;font-weight:600}
 .pos{color:var(--green)}.neg{color:var(--red)}.muted{color:var(--muted)}
@@ -19,13 +19,12 @@ table{width:100%;border-collapse:collapse}th{color:#b8c9dc;font-size:13px;text-a
 .heat .heatMove::before{content:'|';color:#b4c5d6;padding-right:7px}
 .heat .heatMissing{color:#c1d0df;font-size:13px;font-weight:600}
 .heatSourceNote{color:#a7bbce;font-size:12px;padding:12px 18px 0;margin:0}
-@media(max-width:900px){.heat .tile{grid-column:span 6}}
-@media(max-width:520px){.heat .tile{grid-column:span 12}}.tile{min-height:104px;border-radius:12px;padding:14px;border:1px solid rgba(255,255,255,.08)}.tile .tname{font-weight:900;margin-bottom:8px}.tile .tpct{font-size:26px;font-weight:950}.tile .ytd{font-size:14px;margin-top:6px}.g2{background:linear-gradient(135deg,#107a42,#063d23)}.g1{background:linear-gradient(135deg,#155d3a,#123623)}.r1{background:linear-gradient(135deg,#64313b,#3a1820)}.r2{background:linear-gradient(135deg,#8a2437,#44121d)}.neutral{background:linear-gradient(135deg,#2b3a4e,#182435)}
-.chartbox{padding:16px;display:grid;gap:12px}.mini{background:#0b1726;border:1px solid rgba(91,126,160,.35);border-radius:14px;padding:14px}canvas{width:100%;height:110px}.footer{text-align:center;color:var(--muted);font-size:13px;margin-top:16px}
+.tile{min-height:104px;border-radius:12px;padding:14px;border:1px solid rgba(255,255,255,.08)}.tile .tname{font-weight:900;margin-bottom:8px}.tile .tpct{font-size:26px;font-weight:950}.tile .ytd{font-size:14px;margin-top:6px}.g2{background:linear-gradient(135deg,#107a42,#063d23)}.g1{background:linear-gradient(135deg,#155d3a,#123623)}.r1{background:linear-gradient(135deg,#64313b,#3a1820)}.r2{background:linear-gradient(135deg,#8a2437,#44121d)}.neutral{background:linear-gradient(135deg,#2b3a4e,#182435)}
+.footer{text-align:center;color:var(--muted);font-size:13px;margin-top:16px}
 .legendItem{display:flex;align-items:center;gap:8px}.legendDot{width:13px;height:13px;border-radius:50%;display:inline-block}.legendPerf{font-weight:900}
 
 .metricTable{width:100%;table-layout:fixed}.metricTable th,.metricTable td{white-space:nowrap;text-align:center}.metricTable th:first-child,.metricTable td:first-child{width:18%;text-align:left}.metricTable th:not(:first-child),.metricTable td:not(:first-child){width:13.666%}.metric{display:inline-flex;align-items:center;gap:7px;justify-content:center}.metric.hasTooltip{cursor:help}.metric.hasTooltip:hover{filter:brightness(1.15)}.dot{width:10px;height:10px;border-radius:50%;display:inline-block;box-shadow:0 0 10px rgba(255,255,255,.12)}.dot.good{background:var(--green)}.dot.mid{background:#ffcc66}.dot.bad{background:var(--red)}.snapshot{padding:18px}.snapshotNote{padding:0 18px;margin:12px 0 0;color:var(--muted);font-size:13px;line-height:1.45}.snapshotRow{display:grid;grid-template-columns:minmax(110px,.65fr) minmax(0,1.35fr) minmax(0,1fr);gap:16px;align-items:start;padding:14px 4px;border-top:1px solid rgba(255,255,255,.07)}.snapshotRow:first-child{border-top:0}.marketName{font-weight:900}.snapshotLabel{color:var(--muted);font-size:12px;font-weight:700;margin-bottom:4px}.snapshotMeta{color:var(--muted);font-size:12px;line-height:1.4;margin-top:3px}.snapshotFact a{color:inherit;text-decoration:underline;text-underline-offset:2px}.snapshotFact+.snapshotFact{margin-top:5px}.fundamentalDate{font-size:13px;color:var(--muted);font-weight:700}.tpctRow{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}.absoluteValue{font-size:.53em;font-weight:800;color:rgba(255,255,255,.78);white-space:nowrap}#metricTooltip{position:fixed;z-index:99999;display:none;pointer-events:none;min-width:255px;max-width:390px;padding:12px 14px;background:#16283b;border:1px solid #45637f;border-radius:9px;color:#f4f7fb;font-size:12px;font-weight:500;line-height:1.5;box-shadow:0 10px 30px rgba(0,0,0,.45),0 0 0 1px rgba(255,255,255,.03)}#metricTooltip.pinned{pointer-events:auto;border-color:#66a3d2;box-shadow:0 12px 34px rgba(0,0,0,.55),0 0 0 1px rgba(102,163,210,.16)}#metricTooltip .tooltipSource{font-weight:700;color:#f4f7fb}#metricTooltip .tooltipSource a{color:#7ec8ff;text-decoration:underline;text-underline-offset:2px;font-weight:850;cursor:pointer}#metricTooltip .tooltipSource a:hover{text-decoration:underline}#metricTooltip .tooltipDetails{margin-top:8px;padding-top:8px;border-top:1px solid rgba(158,180,202,.2);color:#b8c9dc}#metricTooltip .tooltipDetails strong{color:#dce8f3} @media(max-width:760px){.snapshotRow{grid-template-columns:1fr;gap:8px}.metricTableWrap{overflow-x:auto}.metricTable{min-width:900px}}
-@media(max-width:1100px){.grid,.cards{grid-template-columns:1fr}.heat{grid-template-columns:repeat(2,1fr)}}@media(max-width:620px){.wrap{padding:14px}.heat{grid-template-columns:1fr}.clock{display:none}h1{font-size:28px}}
+@media(max-width:1100px){.cards{grid-template-columns:1fr}.heat .tile{grid-column:span 6}}@media(max-width:620px){.wrap{padding:14px}.heat .tile{grid-column:span 12}.clock{display:none}h1{font-size:28px}}
 
 
 /* ================= INTERAKTIVER INDEX-VERGLEICH ================= */
@@ -121,11 +120,8 @@ table{width:100%;border-collapse:collapse}th{color:#b8c9dc;font-size:13px;text-a
 
 <div id="mainTab">
 <section class="cards" id="summary"></section>
-<section class="grid">
-<div class="panel"><h2>MARKTÜBERSICHT</h2><table><thead><tr><th>Name</th><th>ACT</th><th>Tag</th><th>YTD</th><th>1 Jahr</th><th>200 days</th></tr></thead><tbody id="rows"></tbody></table></div>
-<div class="panel"><h2 style="display:flex;justify-content:space-between;align-items:center"><span>MARKT-CHARTS</span><select id="periodSelect" style="background:#0b1726;color:white;border:1px solid #27435e;border-radius:8px;padding:6px 10px"><option value="day">Tag</option><option value="5d">1 Woche</option><option value="1mo">1 Monat</option><option value="ytd" selected>YTD</option><option value="1y">1 Jahr</option><option value="3y">3 Jahre</option><option value="5y">5 Jahre</option><option value="10y">10 Jahre</option><option value="ma200">200 days</option></select></h2><div class="chartbox" id="charts"></div></div>
-</section>
-<section class="panel" style="margin-top:18px"><h2 style="display:flex;justify-content:space-between;align-items:center"><span>PERFORMANCE HEATMAP</span><select id="heatPeriodSelect" style="background:#0b1726;color:white;border:1px solid #27435e;border-radius:8px;padding:6px 10px"><option value="day" selected>Tag</option><option value="5d">1 Woche</option><option value="1mo">1 Monat</option><option value="ytd">YTD</option><option value="1y">1 Jahr</option><option value="3y">3 Jahre</option><option value="5y">5 Jahre</option><option value="10y">10 Jahre</option><option value="ma200">200-Tage-Linie</option></select></h2><p class="heatSourceNote" id="heatSourceNote">Nasdaq 100 in Indexpunkten. Produkte in Euro; Fremdwährungskurse werden zum jeweiligen Kursdatum umgerechnet.</p><div class="heat" id="heat"></div></section>
+<section class="panel"><h2 style="display:flex;justify-content:space-between;align-items:center"><span>PERFORMANCE HEATMAP</span><select id="heatPeriodSelect" style="background:#0b1726;color:white;border:1px solid #27435e;border-radius:8px;padding:6px 10px"><option value="day" selected>Tag</option><option value="5d">1 Woche</option><option value="1mo">1 Monat</option><option value="ytd">YTD</option><option value="1y">1 Jahr</option><option value="3y">3 Jahre</option><option value="5y">5 Jahre</option><option value="10y">10 Jahre</option><option value="ma200">200-Tage-Linie</option></select></h2><p class="heatSourceNote" id="heatSourceNote">Nasdaq 100 in Indexpunkten. Produkte in Euro; Fremdwährungskurse werden zum jeweiligen Kursdatum umgerechnet.</p><div class="heat" id="heat"></div></section>
+<section class="panel marketOverview"><h2>MARKTÜBERSICHT</h2><div class="marketTableWrap" role="region" aria-label="Kurstabelle" tabindex="0"><table><thead><tr><th>Name</th><th>ACT</th><th>Tag</th><th>YTD</th><th>1 Jahr</th><th>200 days</th></tr></thead><tbody id="rows"></tbody></table></div></section>
 </div>
 
 <div id="portfolioTab" style="display:none">
@@ -182,11 +178,11 @@ table{width:100%;border-collapse:collapse}th{color:#b8c9dc;font-size:13px;text-a
 
 <script>
 function fmt(n,s='',d=2){if(n==null||Number.isNaN(n))return '—';return new Intl.NumberFormat('de-DE',{minimumFractionDigits:d,maximumFractionDigits:d}).format(n)+s}
+function fmtMarket(n,s=''){if(n==null||!Number.isFinite(Number(n)))return '—';return heatMoneyFormat.format(n)+s}
 function cls(n){return n>0?'pos':n<0?'neg':'muted'}function sign(n){return n>0?'+':''}
 function heatClass(n){if(n==null)return'neutral';if(n>2)return'g2';if(n>0)return'g1';if(n<-2)return'r2';if(n<0)return'r1';return'neutral'}
 function clock(){document.getElementById('clock').textContent=new Date().toLocaleTimeString('de-DE')}setInterval(clock,1000);clock();
 
-let currentPeriod='ytd';
 let heatPeriod='day';
 let portfolioPeriod='ytd';
 let latestData=null;
@@ -217,15 +213,6 @@ if(p==='day')return a.day_pct;
 if(p==='ma200')return a.ma200_diff_pct;
 if(v&&v.length>1&&v[0])return(v[v.length-1]/v[0]-1)*100;
 return null
-}
-
-function seriesForPeriod(a,p){
-return p==='day'?a.history_1w:p==='5d'?a.history_1w:p==='1mo'?a.history_1m:p==='ytd'?a.history_ytd:p==='1y'?a.history_1y:p==='3y'?a.history_3y:p==='5y'?a.history_5y:p==='10y'?a.history_10y:a.history_ytd
-}
-
-function toPerformanceSeries(v){
-if(!v||v.length<2||!v[0])return[];
-return v.map(x=>x?((x/v[0]-1)*100):null).filter(x=>x!=null)
 }
 
 function periodLabel(p){
@@ -314,16 +301,6 @@ portfolioSelected.delete(name);
 portfolioSelected.add(name);
 }
 drawPortfolioChart(latestData);
-}
-
-function drawSpark(c,values,color){
-const ctx=c.getContext('2d'),w=c.width=c.offsetWidth*devicePixelRatio,h=c.height=c.offsetHeight*devicePixelRatio;
-ctx.clearRect(0,0,w,h);
-if(!values||values.length<2)return;
-const min=Math.min(...values),max=Math.max(...values),pad=10*devicePixelRatio;
-ctx.lineWidth=2.2*devicePixelRatio;ctx.strokeStyle=color;ctx.beginPath();
-values.forEach((v,i)=>{const x=pad+i*(w-2*pad)/(values.length-1),y=h-pad-((v-min)/(max-min||1))*(h-2*pad);i?ctx.lineTo(x,y):ctx.moveTo(x,y)});
-ctx.stroke()
 }
 
 function niceStep(range){
@@ -758,7 +735,7 @@ function renderHeatmap(data,inputs){
     const source=x.points?'Nasdaq-100 Price Index (^NDX)':a.symbol+(a.category==='Aktien'?' · ETF':'');
     const hint=m?source+' · '+m.startDate+' bis '+m.date:source;
     const endText=m?heatSigned(m.delta,format)+(x.points?'':unit)+' auf '+format.format(m.end)+unit:'';
-    return `<div class="tile ${heatClass(p)}" style="--heat-columns:${colSpan};min-height:${h}px" title="${escapeHtml(hint)}"><div class="tname" style="font-size:${titleSize}px">${escapeHtml(a.name)}</div><div class="tpctRow">${m?`<div class="tpct" style="font-size:${valueSize}px">${heatSigned(p,heatMoneyFormat)} %</div><div class="heatMove">${endText}</div>`:'<div class="heatMissing">Kursänderung nicht verfügbar</div>'}</div><div class="ytd ${cls(ytd)}" style="font-size:${detailSize}px">YTD ${sign(ytd)}${fmt(ytd,'%')}</div><div class="ytd ${cls(y1)}" style="font-size:${detailSize}px">1 Jahr ${sign(y1)}${fmt(y1,'%')}</div></div>`;
+    return `<div class="tile ${heatClass(p)}" style="--heat-columns:${colSpan};min-height:${h}px" title="${escapeHtml(hint)}"><div class="tname" style="font-size:${titleSize}px">${escapeHtml(a.name)}</div><div class="tpctRow">${m?`<div class="tpct" style="font-size:${valueSize}px">${heatSigned(p,heatMoneyFormat)} %</div><div class="heatMove">${endText}</div>`:'<div class="heatMissing">Kursänderung nicht verfügbar</div>'}</div><div class="ytd ${cls(ytd)}" style="font-size:${detailSize}px">YTD ${sign(ytd)}${fmtMarket(ytd,'%')}</div><div class="ytd ${cls(y1)}" style="font-size:${detailSize}px">1 Jahr ${sign(y1)}${fmtMarket(y1,'%')}</div></div>`;
   }).join('');
 }
 async function load(){
@@ -772,7 +749,7 @@ summary.innerHTML='';
 function fa(n){return(data.assets||[]).find(a=>a.name===n)}
 let sp=fa('S&P 500'),eu=fa('STOXX Europe 600'),em=fa('Emerging Markets'),oil=fa('Brent Öl'),gold=fa('Gold'),silber=fa('Silber'),btc=fa('Bitcoin');
 
-function groupCard(title,items){return`<div class="card">${title?`<h3>${title}</h3>`:''}<div style="display:grid;grid-template-columns:repeat(${items.length},1fr);gap:14px">${items.map(i=>`<div><div style="font-weight:800;font-size:14px;margin-bottom:8px;white-space:nowrap">${i.name}</div><div class="${cls(i.day)}" style="font-size:24px;font-weight:950">${sign(i.day)}${fmt(i.day,'%')}</div><div class="${cls(i.ytd)}" style="font-size:13px;font-weight:800;margin-top:6px">YTD ${sign(i.ytd)}${fmt(i.ytd,'%')}</div></div>`).join('')}</div></div>`}
+function groupCard(title,items){return`<div class="card">${title?`<h3>${title}</h3>`:''}<div style="display:grid;grid-template-columns:repeat(${items.length},1fr);gap:14px">${items.map(i=>`<div><div style="font-weight:800;font-size:14px;margin-bottom:8px;white-space:nowrap">${i.name}</div><div class="${cls(i.day)}" style="font-size:24px;font-weight:950">${sign(i.day)}${fmtMarket(i.day,'%')}</div><div class="${cls(i.ytd)}" style="font-size:13px;font-weight:800;margin-top:6px">YTD ${sign(i.ytd)}${fmtMarket(i.ytd,'%')}</div></div>`).join('')}</div></div>`}
 summary.innerHTML+=groupCard('',[{name:'Amerika',day:sp?.day_pct,ytd:sp?.ytd_pct},{name:'Europa',day:eu?.day_pct,ytd:eu?.ytd_pct},{name:'Emerging Markets',day:em?.day_pct,ytd:em?.ytd_pct}]);
 summary.innerHTML+=groupCard('',[{name:'Öl',day:oil?.day_pct,ytd:oil?.ytd_pct},{name:'Gold',day:gold?.day_pct,ytd:gold?.ytd_pct},{name:'Silber',day:silber?.day_pct,ytd:silber?.ytd_pct}]);
 summary.innerHTML+=groupCard('',[{name:'Bitcoin',day:btc?.day_pct,ytd:btc?.ytd_pct}]);
@@ -780,17 +757,10 @@ summary.innerHTML+=groupCard('',[{name:'Bitcoin',day:btc?.day_pct,ytd:btc?.ytd_p
 rows.innerHTML='';
 (data.assets||[]).forEach(a=>{
 const ma=a.ma200_diff_pct,arrow=ma==null?'':ma>=0?'▲ ':'▼ ',y1=perfByPeriod(a,'1y');
-rows.innerHTML+=`<tr><td><div class="name"><span class="badge">${a.short}</span><div>${a.name}<span class="isin">${a.isin||a.symbol}</span></div></div></td><td>${fmt(a.price,a.currency?' '+a.currency:'')}</td><td class="${cls(a.day_pct)}">${sign(a.day_pct)}${fmt(a.day_pct,'%')}</td><td class="${cls(a.ytd_pct)}">${sign(a.ytd_pct)}${fmt(a.ytd_pct,'%')}</td><td class="${cls(y1)}">${sign(y1)}${fmt(y1,'%')}</td><td class="${cls(ma)}">${arrow}${sign(ma)}${fmt(ma,'%')}</td></tr>`
+rows.innerHTML+=`<tr><td><div class="name"><span class="badge">${a.short}</span><div>${a.name}<span class="isin">${a.isin||a.symbol}</span></div></div></td><td>${fmtMarket(a.price,a.currency?' '+a.currency:'')}</td><td class="${cls(a.day_pct)}">${sign(a.day_pct)}${fmtMarket(a.day_pct,'%')}</td><td class="${cls(a.ytd_pct)}">${sign(a.ytd_pct)}${fmtMarket(a.ytd_pct,'%')}</td><td class="${cls(y1)}">${sign(y1)}${fmtMarket(y1,'%')}</td><td class="${cls(ma)}">${arrow}${sign(ma)}${fmtMarket(ma,'%')}</td></tr>`
 });
 
 renderHeatmap(data,latestHeatInputs);
-
-charts.innerHTML='';
-(data.assets||[]).slice(0,6).forEach((a,i)=>{
-let id='c'+i,vals=seriesForPeriod(a,currentPeriod),perf=perfByPeriod(a,currentPeriod);
-charts.innerHTML+=`<div class="mini"><b style="display:flex;justify-content:space-between;gap:10px"><span>${a.name}</span><span class="${cls(perf)}">${sign(perf)}${fmt(perf,'%')}</span></b><canvas id="${id}"></canvas></div>`;
-setTimeout(()=>drawSpark(document.getElementById(id),vals,(perf||0)>=0?'#20d37a':'#ff4d6d'),0)
-});
 
 renderValuation(fundamentalsPayload);
 drawPortfolioChart(data);
@@ -900,7 +870,6 @@ if(pinnedMetric)closePinnedTooltip();
 document.addEventListener('keydown',event=>{if(event.key==='Escape'&&pinnedMetric)closePinnedTooltip()});
 
 load().catch(e=>{updated.textContent='Fehler beim Laden der Daten.';console.error(e)});
-document.getElementById('periodSelect').addEventListener('change',e=>{currentPeriod=e.target.value;load()});
 document.getElementById('heatPeriodSelect').addEventListener('change',e=>{heatPeriod=e.target.value;renderHeatmap(latestData,latestHeatInputs)});
 document.getElementById('portfolioPeriodSelect').addEventListener('change',e=>{portfolioPeriod=e.target.value;drawPortfolioChart(latestData)});
 document.getElementById('portfolioLegend').addEventListener('click',e=>{
