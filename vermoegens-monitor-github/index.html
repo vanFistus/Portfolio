@@ -83,14 +83,12 @@ table{width:100%;border-collapse:collapse}th{color:#b8c9dc;font-size:13px;text-a
   border-color:var(--series-color,#9eb4ca);
 }
 
-.indexToggle .indexPerf{
-  color:#8198ae;
-  font-weight:900;
-}
-
-.indexToggle.active .indexPerf.pos{color:var(--green)}
-.indexToggle.active .indexPerf.neg{color:var(--red)}
-.indexToggle.active .indexPerf.muted{color:var(--muted)}
+.portfolioChartFrame{position:relative}
+#portfolioChart{display:block;width:100%;height:420px;touch-action:pan-y}
+#portfolioHoverMarker{position:absolute;width:10px;height:10px;border:2px solid #fff;border-radius:50%;transform:translate(-50%,-50%);pointer-events:none}
+#portfolioHover{position:fixed;z-index:90;pointer-events:none;background:#071320;border:1px solid #43617d;border-radius:9px;padding:8px 11px;color:#f4f7fb;box-shadow:0 6px 24px #0007;font-size:13px;font-weight:800;white-space:nowrap}
+#portfolioHoverDate{display:block;color:#a8bfd5;font-size:11px;font-weight:500;margin-top:3px}
+.portfolioNote{color:#9eb4ca;font-size:12px;margin:6px 0 0}
 
 .portfolioRange{
   color:#9eb4ca;
@@ -142,7 +140,13 @@ table{width:100%;border-collapse:collapse}th{color:#b8c9dc;font-size:13px;text-a
 <div id="portfolioLegend"></div>
 <div id="portfolioRange" class="portfolioRange">Zeitraum: —</div>
 </div>
-<canvas id="portfolioChart" style="width:100%;height:420px"></canvas>
+<div class="portfolioChartFrame">
+<canvas id="portfolioChart" aria-label="Kursentwicklung der ausgewählten Anlagen im gewählten Zeitraum"></canvas>
+<div id="portfolioHoverMarker" hidden></div>
+</div>
+<div id="portfolioHover" role="tooltip" hidden><span id="portfolioHoverValue"></span><span id="portfolioHoverDate"></span></div>
+<p class="portfolioNote">0 % am ersten verfügbaren Kurs jeder Linie im gewählten Zeitraum. Kursentwicklung in der jeweiligen Handelswährung.</p>
+<p id="portfolioMissing" class="portfolioNote" hidden></p>
 </div>
 </div>
 
@@ -191,11 +195,15 @@ let latestData=null;
 
 const portfolioUniverse=[
 {name:'S&P 500',color:'#2eb6ff'},
+{name:'Nasdaq 100',color:'#63dfed'},
 {name:'STOXX Europe 600',color:'#20d37a'},
 {name:'Emerging Markets',color:'#ffcc66'},
 {name:'China',color:'#b486ff'},
 {name:'Indien',color:'#ff8a5b'},
-{name:'Japan',color:'#f472b6'}
+{name:'Japan',color:'#f472b6'},
+{name:'Gold',color:'#f4ab28'},
+{name:'Silber',color:'#d2dbe5',symbol:'PHAG.AS'},
+{name:'Bitcoin',color:'#f46169'}
 ];
 
 const portfolioSelected=new Set([
@@ -249,20 +257,17 @@ return Number.isNaN(d.getTime())?null:d;
 
 function performancePoints(values,dates){
 if(!Array.isArray(values)||values.length<2)return[];
-let base=null;
-for(const v of values){
-if(v!=null&&Number.isFinite(Number(v))&&Number(v)!==0){base=Number(v);break;}
-}
-if(base==null)return[];
-const out=[];
+const byDate=new Map();
 for(let i=0;i<values.length;i++){
 const raw=values[i];
-if(raw==null||!Number.isFinite(Number(raw)))continue;
+if(raw==null||!Number.isFinite(Number(raw))||Number(raw)<=0)continue;
 const date=parseChartDate(dates?.[i]);
-if(!date)continue;
-out.push({ts:date.getTime(),date,value:(Number(raw)/base-1)*100});
+if(date)byDate.set(date.getTime(),{ts:date.getTime(),date,price:Number(raw)});
 }
-return out;
+const ordered=[...byDate.values()].sort((a,b)=>a.ts-b.ts);
+if(ordered.length<2)return[];
+const base=ordered[0].price;
+return ordered.map(p=>({ts:p.ts,date:p.date,value:(p.price/base-1)*100}));
 }
 
 function formatChartAxisDate(date,period){
@@ -298,9 +303,7 @@ const legend=document.getElementById('portfolioLegend');
 if(!legend)return;
 legend.innerHTML=allSeries.map(s=>{
 const active=portfolioSelected.has(s.name);
-const last=s.points.length?s.points[s.points.length-1].value:null;
-const perfText=last==null?'—':`${sign(last)}${fmt(last,'%',2)}`;
-return `<button type="button" class="indexToggle ${active?'active':''}" style="--series-color:${s.color}" aria-pressed="${active?'true':'false'}" onclick="togglePortfolioIndex('${s.name.replace(/'/g,"\\'")}')"><span class="legendDot"></span><span>${s.name}</span><span class="indexPerf ${cls(last)}">${active?perfText:'+'}</span></button>`;
+return `<button type="button" class="indexToggle ${active?'active':''}" style="--series-color:${s.color}" aria-pressed="${active?'true':'false'}" data-series="${escapeHtml(s.name)}"><span class="legendDot" aria-hidden="true"></span><span>${escapeHtml(s.name)}</span></button>`;
 }).join('');
 }
 
@@ -453,21 +456,83 @@ return {updated:'—',regions:[]};
 }
 }
 
+let portfolioView=null;
+const portfolioCanvas=document.getElementById('portfolioChart');
+const portfolioHover=document.getElementById('portfolioHover');
+const portfolioHoverMarker=document.getElementById('portfolioHoverMarker');
+function portfolioPercent(value){
+  const n=Math.abs(value)<0.005?0:value;
+  return sign(n)+fmt(n,'%',2);
+}
+function clearPortfolioHover(){
+  portfolioHover.hidden=true;
+  portfolioHoverMarker.hidden=true;
+}
+function findPortfolioPoint(view,x,y,tolerance){
+  let best=null, bestDistance=tolerance;
+  for(const s of view.series){
+    const points=s.points, ts=view.tsFor(x);
+    let lo=0, hi=points.length-1;
+    while(lo<hi){
+      const mid=(lo+hi)>>1;
+      if(points[mid].ts<ts)lo=mid+1;else hi=mid;
+    }
+    // Test the segments around the cursor, including both sides of an exact point.
+    for(let i=Math.max(0,lo-2);i<Math.min(points.length-1,lo+1);i++){
+      const a=points[i], b=points[i+1];
+      const ax=view.xFor(a.ts), ay=view.yFor(a.value), bx=view.xFor(b.ts), by=view.yFor(b.value);
+      const dx=bx-ax,dy=by-ay;
+      const t=Math.max(0,Math.min(1,((x-ax)*dx+(y-ay)*dy)/(dx*dx+dy*dy||1)));
+      const distance=Math.hypot(x-ax-t*dx,y-ay-t*dy);
+      if(distance<=bestDistance){
+        bestDistance=distance;
+        best={series:s,point:Math.abs(x-ax)<=Math.abs(x-bx)?a:b};
+      }
+    }
+  }
+  return best;
+}
+function showPortfolioHover(e){
+  const view=portfolioView;
+  if(!view)return clearPortfolioHover();
+  const r=portfolioCanvas.getBoundingClientRect();
+  const x=(e.clientX-r.left)*view.dpr,y=(e.clientY-r.top)*view.dpr;
+  if(x<view.left-4*view.dpr||x>view.right+4*view.dpr||y<view.top-4*view.dpr||y>view.bottom+4*view.dpr)return clearPortfolioHover();
+  const hit=findPortfolioPoint(view,x,y,(e.pointerType==='touch'?22:10)*view.dpr);
+  if(!hit)return clearPortfolioHover();
+  document.getElementById('portfolioHoverValue').textContent=hit.series.name+' '+portfolioPercent(hit.point.value);
+  const detail=formatChartRangeDate(hit.point.date,view.period);
+  document.getElementById('portfolioHoverDate').textContent=detail;
+  portfolioHover.hidden=false;
+  const tip=portfolioHover.getBoundingClientRect(), gap=14;
+  portfolioHover.style.left=Math.max(6,Math.min(e.clientX+gap,window.innerWidth-tip.width-6))+'px';
+  portfolioHover.style.top=Math.max(6,e.clientY+tip.height+gap>window.innerHeight?e.clientY-tip.height-gap:e.clientY+gap)+'px';
+  portfolioHoverMarker.hidden=false;
+  portfolioHoverMarker.style.left=(view.xFor(hit.point.ts)/view.dpr)+'px';
+  portfolioHoverMarker.style.top=(view.yFor(hit.point.value)/view.dpr)+'px';
+  portfolioHoverMarker.style.backgroundColor=hit.series.color;
+}
 function drawPortfolioChart(data){
-if(!data)return;
-const c=document.getElementById('portfolioChart');
-if(!c||c.offsetWidth===0)return;
+clearPortfolioHover();
+portfolioView=null;
+const c=portfolioCanvas;
+if(!data||c.offsetWidth===0)return;
 
 const assets=data.assets||[];
 const allSeries=portfolioUniverse.map(cfg=>{
-const asset=assets.find(a=>a.name===cfg.name);
+const asset=assets.find(a=>a.name===cfg.name&&(!cfg.symbol||a.symbol===cfg.symbol));
 const raw=seriesDataForPeriod(asset||{},portfolioPeriod);
 return{name:cfg.name,color:cfg.color,asset,points:performancePoints(raw.values,raw.dates)};
 });
 
 renderPortfolioLegend(allSeries);
 
-const selectedSeries=allSeries.filter(s=>portfolioSelected.has(s.name)&&s.points.length>=2);
+const selected=allSeries.filter(s=>portfolioSelected.has(s.name));
+const selectedSeries=selected.filter(s=>s.points.length>=2);
+const missing=selected.filter(s=>s.points.length<2).map(s=>s.name);
+const missingEl=document.getElementById('portfolioMissing');
+missingEl.hidden=!missing.length;
+missingEl.textContent=missing.length?'Keine Kursreihe für diesen Zeitraum: '+missing.join(', '):'';
 const rangeEl=document.getElementById('portfolioRange');
 
 const ctx=c.getContext('2d');
@@ -503,8 +568,10 @@ if(rangeEl){
 rangeEl.textContent='Zeitraum: '+formatChartRangeDate(startDate,portfolioPeriod)+' – '+formatChartRangeDate(endDate,portfolioPeriod);
 }
 
-const padL=70*dpr;
-const padR=28*dpr;
+const narrow=c.offsetWidth<500;
+const padL=(narrow?44:70)*dpr;
+ctx.font=`700 ${narrow?11*dpr:12*dpr}px Inter, Segoe UI, Arial`;
+const padR=Math.ceil(Math.max(...selectedSeries.map(s=>ctx.measureText(portfolioPercent(s.points.at(-1).value)).width))+22*dpr);
 const padT=18*dpr;
 const padB=54*dpr;
 const plotW=w-padL-padR;
@@ -528,7 +595,7 @@ ctx.fillText(`${val>0?'+':''}${Math.round(val*10)/10}%`,padL-9*dpr,y);
 }
 
 /* Zeitachse + vertikales Raster */
-const ticks=chartTickCount(portfolioPeriod);
+const ticks=Math.min(narrow?4:chartTickCount(portfolioPeriod),Math.max(2,Math.floor(plotW/(53*dpr))+1));
 ctx.textAlign='center';
 ctx.textBaseline='top';
 ctx.font=`${11.5*dpr}px Inter, Segoe UI, Arial`;
@@ -563,6 +630,34 @@ ctx.beginPath();
 ctx.arc(xFor(last.ts),yFor(last.value),3.2*dpr,0,Math.PI*2);
 ctx.fill();
 });
+
+// Arrange endpoint labels in a right-hand lane and connect them to the last actual quote.
+const labelX=w-padR+13*dpr;
+const labelGap=16*dpr;
+const labels=selectedSeries.map(s=>{
+  const last=s.points.at(-1);
+  return {x:xFor(last.ts),y:yFor(last.value),color:s.color,text:portfolioPercent(last.value)};
+}).sort((a,b)=>a.y-b.y);
+labels.forEach((p,i)=>{p.labelY=Math.max(p.y,i?labels[i-1].labelY+labelGap:padT)});
+labels[labels.length-1].labelY=Math.min(labels.at(-1).labelY,h-padB);
+for(let i=labels.length-2;i>=0;i--)labels[i].labelY=Math.min(labels[i].labelY,labels[i+1].labelY-labelGap);
+ctx.font=`700 ${narrow?11*dpr:12*dpr}px Inter, Segoe UI, Arial`;
+ctx.textAlign='left';
+ctx.textBaseline='middle';
+for(const p of labels){
+  ctx.strokeStyle=p.color;
+  ctx.lineWidth=dpr;
+  ctx.globalAlpha=.55;
+  ctx.beginPath();
+  ctx.moveTo(p.x+4*dpr,p.y);
+  ctx.lineTo(labelX-5*dpr,p.labelY);
+  ctx.stroke();
+  ctx.globalAlpha=1;
+  ctx.fillStyle=p.color;
+  ctx.fillText(p.text,labelX,p.labelY);
+}
+portfolioView={series:selectedSeries,dpr,xFor,yFor,tsFor:x=>xMin+(x-padL)/plotW*xSpan,
+  period:portfolioPeriod,left:padL,right:w-padR,top:padT,bottom:h-padB};
 }
 
 async function load(){
@@ -713,8 +808,19 @@ load().catch(e=>{updated.textContent='Fehler beim Laden der Daten.';console.erro
 document.getElementById('periodSelect').addEventListener('change',e=>{currentPeriod=e.target.value;load()});
 document.getElementById('heatPeriodSelect').addEventListener('change',e=>{heatPeriod=e.target.value;load()});
 document.getElementById('portfolioPeriodSelect').addEventListener('change',e=>{portfolioPeriod=e.target.value;drawPortfolioChart(latestData)});
+document.getElementById('portfolioLegend').addEventListener('click',e=>{
+  const button=e.target.closest('button[data-series]');
+  if(button)togglePortfolioIndex(button.dataset.series);
+});
+portfolioCanvas.addEventListener('pointermove',showPortfolioHover);
+portfolioCanvas.addEventListener('pointerdown',showPortfolioHover);
+portfolioCanvas.addEventListener('pointerleave',clearPortfolioHover);
+portfolioCanvas.addEventListener('pointercancel',clearPortfolioHover);
+document.addEventListener('keydown',e=>{if(e.key==='Escape')clearPortfolioHover()});
+window.addEventListener('resize',()=>drawPortfolioChart(latestData));
 
 function showTab(tab){
+clearPortfolioHover();
 document.getElementById('mainTab').style.display=tab==='main'?'block':'none';
 document.getElementById('portfolioTab').style.display=tab==='portfolio'?'block':'none';
 document.querySelectorAll('.navtab').forEach(x=>x.classList.remove('active'));

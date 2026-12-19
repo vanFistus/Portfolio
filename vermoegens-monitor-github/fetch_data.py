@@ -17,7 +17,7 @@ ASSETS = [
     {"name": "Japan", "short": "JP", "isin": "IE00B4L5YX21", "symbol": "SJPA.L", "category": "Aktien"},
     {"name": "Bitcoin", "short": "₿", "isin": "GB00BJYDH287", "symbol": "BTC-EUR", "category": "Bitcoin"},
     {"name": "Gold", "short": "Au", "isin": "DE000A0S9GB0", "symbol": "4GLD.DE", "category": "Rohstoffe"},
-    {"name": "Silber", "short": "Ag", "isin": "JE00B1VS3333", "symbol": "XAAG.DE", "category": "Rohstoffe"},
+    {"name": "Silber", "short": "Ag", "isin": "JE00B1VS3333", "symbol": "PHAG.AS", "category": "Rohstoffe"},
     {"name": "Brent Öl", "short": "Oil", "isin": "BZ=F", "symbol": "BZ=F", "category": "Rohstoffe"},
     {"name": "Kaffee", "short": "☕", "isin": "KC=F", "symbol": "KC=F", "category": "Rohstoffe"},
 ]
@@ -39,7 +39,7 @@ def get_close(symbol, period="10y", interval="1d"):
     try:
         # Für Tagesdaten bewusst "max": dadurch bleiben 3/5/10 Jahre
         # stabil verfügbar, sofern Yahoo für den Ticker genügend Historie hat.
-        effective_period = "max" if interval == "1d" else period
+        effective_period = "max" if interval == "1d" and symbol != "PHAG.AS" else period
         hist = yf.download(
             symbol,
             period=effective_period,
