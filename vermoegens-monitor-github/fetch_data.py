@@ -39,7 +39,7 @@ def get_close(symbol, period="10y", interval="1d"):
     try:
         # Für Tagesdaten bewusst "max": dadurch bleiben 3/5/10 Jahre
         # stabil verfügbar, sofern Yahoo für den Ticker genügend Historie hat.
-        extended_daily = {"EUNN.DE", "PHAG.MI", "^NDX", "EURUSD=X", "EURGBP=X"}
+        extended_daily = {"EUNN.DE", "PHAG.MI", "^NDX", "EURUSD=X", "EURGBP=X", "^GDAXI", "84X0.DE"}
         effective_period = "max" if interval == "1d" and symbol not in extended_daily else period
         hist = yf.download(
             symbol,
@@ -253,12 +253,14 @@ for cat in ["Aktien", "Rohstoffe", "Bitcoin"]:
 
 # Additional observations used only in the heatmap. Keep prior observations
 # on a transient upstream fetch failure rather than relabelling a proxy.
-heat_path = "data/market_data.json"
+previous_data_path = "data/market_data.json"
 try:
-    with open(heat_path, encoding="utf-8") as handle:
-        heat_previous = json.load(handle).get("heatmap_inputs", {})
+    with open(previous_data_path, encoding="utf-8") as handle:
+        previous_data = json.load(handle)
 except (OSError, ValueError):
-    heat_previous = {}
+    previous_data = {}
+heat_previous = previous_data.get("heatmap_inputs", {})
+strip_previous = previous_data.get("market_strip", {})
 
 heat_inputs = {}
 for key, symbol in {"ndx": "^NDX", "USD": "EURUSD=X", "GBP": "EURGBP=X"}.items():
@@ -267,6 +269,14 @@ for key, symbol in {"ndx": "^NDX", "USD": "EURUSD=X", "GBP": "EURGBP=X"}.items()
         heat_inputs[key] = {"symbol": symbol, "values": hist_list(series), "dates": hist_dates(series)}
     elif heat_previous.get(key, {}).get("symbol") == symbol:
         heat_inputs[key] = heat_previous[key]
+
+strip_inputs = {}
+for key, symbol in {"dax": "^GDAXI", "em_ex_china": "84X0.DE"}.items():
+    series = get_close(symbol, "2y", "1d")
+    if len(series) >= 2:
+        strip_inputs[key] = {"symbol": symbol, "values": hist_list(series), "dates": hist_dates(series)}
+    elif strip_previous.get(key, {}).get("symbol") == symbol:
+        strip_inputs[key] = strip_previous[key]
 
 os.makedirs("data", exist_ok=True)
 
@@ -277,6 +287,7 @@ with open("data/market_data.json", "w", encoding="utf-8") as handle:
             "assets": assets,
             "summary": summary,
             "heatmap_inputs": heat_inputs,
+            "market_strip": strip_inputs,
         },
         handle,
         ensure_ascii=False,

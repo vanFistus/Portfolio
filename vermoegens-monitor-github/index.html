@@ -8,7 +8,17 @@
 :root{--bg:#07111f;--panel:#0f1d2e;--line:#27435e;--text:#f4f7fb;--muted:#9eb4ca;--green:#20d37a;--red:#ff4d6d;--blue:#2eb6ff}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top left,#10233a,#06101d 45%,#030812);color:var(--text);font-family:Inter,Segoe UI,Arial,sans-serif}
 .wrap{max-width:1500px;margin:0 auto;padding:26px}header{display:flex;justify-content:space-between;margin-bottom:22px}h1{margin:0;font-size:34px}.sub{margin-top:8px;display:flex;gap:12px}.navtab{color:#56a9ff;font-weight:700;cursor:pointer;padding:4px 10px;border-radius:8px;border:1px solid transparent}.navtab:hover{border-color:#27435e}.navtab.active{background:#10233a;border-color:#27435e}.clock{text-align:right;font-size:34px;font-weight:800}.updated{font-size:14px;color:var(--muted);margin-top:5px}
-.cards{display:grid;grid-template-columns:2.2fr 2.2fr 1fr;gap:16px;margin-bottom:18px}.card,.panel{background:linear-gradient(180deg,var(--panel),#091625);border:1px solid var(--line);border-radius:18px;overflow:hidden}.card{padding:18px 20px}.marketOverview{margin-top:18px}.marketTableWrap{overflow-x:auto}.marketTableWrap table{min-width:660px}.marketTableWrap td:not(:first-child){white-space:nowrap}.panel h2{font-size:24px;margin:0;padding:20px 22px;border-bottom:1px solid var(--line)}
+.cards{display:grid;grid-template-columns:2.2fr 2.2fr 1fr;gap:16px;margin-bottom:18px}.card,.panel{background:linear-gradient(180deg,var(--panel),#091625);border:1px solid var(--line);border-radius:18px;overflow:hidden}.card{padding:18px 20px}.marketStrip{margin-bottom:18px}
+.marketStrip h2{font-size:16px;padding:12px 18px;letter-spacing:.04em}
+.marketStripScroll{overflow-x:auto;scrollbar-color:#45637f #091625;scrollbar-width:thin}
+.marketStripItems{display:grid;grid-template-columns:repeat(9,minmax(124px,1fr));list-style:none;padding:0;margin:0}
+.marketStripItem{padding:12px 13px;border-inline-end:1px solid var(--line);min-width:0}
+.marketStripItem:last-child{border-inline-end:0}
+.marketStripName{font-size:13px;font-weight:850;display:flex;align-items:flex-start;min-height:32px;line-height:1.2}
+.marketStripDay{font-size:20px;font-weight:900;white-space:nowrap;margin-top:3px}
+.marketStripYtd{font-size:12px;font-weight:750;margin-top:5px;white-space:nowrap}
+.marketStripPeriod{font-size:11px;color:var(--muted)}
+.marketOverview{margin-top:18px}.marketTableWrap{overflow-x:auto}.marketTableWrap table{min-width:660px}.marketTableWrap td:not(:first-child){white-space:nowrap}.panel h2{font-size:24px;margin:0;padding:20px 22px;border-bottom:1px solid var(--line)}
 table{width:100%;border-collapse:collapse}th{color:#b8c9dc;font-size:13px;text-align:right;padding:13px 14px;background:#0d1a2a}th:first-child{text-align:left}td{padding:13px 14px;border-top:1px solid rgba(91,126,160,.35);text-align:right;font-weight:750}td:first-child{text-align:left}
 .name{display:flex;gap:12px;align-items:center}.badge{width:28px;height:28px;border-radius:50%;background:var(--blue);display:grid;place-items:center;color:#001726;font-weight:900;font-size:12px;flex:none}.isin{display:block;color:#8fb1d0;font-size:12px;margin-top:3px;font-weight:600}
 .pos{color:var(--green)}.neg{color:var(--red)}.muted{color:var(--muted)}
@@ -120,6 +130,12 @@ table{width:100%;border-collapse:collapse}th{color:#b8c9dc;font-size:13px;text-a
 
 <div id="mainTab">
 <section class="cards" id="summary"></section>
+<section class="panel marketStrip" aria-labelledby="marketStripTitle">
+  <h2 id="marketStripTitle">AKTIENMÄRKTE</h2>
+  <div class="marketStripScroll" role="region" aria-label="Neun Aktienmärkte mit Tages- und Jahresveränderung" tabindex="0">
+    <ul class="marketStripItems" id="marketStripItems"></ul>
+  </div>
+</section>
 <section class="panel"><h2 style="display:flex;justify-content:space-between;align-items:center"><span>PERFORMANCE HEATMAP</span><select id="heatPeriodSelect" style="background:#0b1726;color:white;border:1px solid #27435e;border-radius:8px;padding:6px 10px"><option value="day" selected>Tag</option><option value="5d">1 Woche</option><option value="1mo">1 Monat</option><option value="ytd">YTD</option><option value="1y">1 Jahr</option><option value="3y">3 Jahre</option><option value="5y">5 Jahre</option><option value="10y">10 Jahre</option><option value="ma200">200-Tage-Linie</option></select></h2><p class="heatSourceNote" id="heatSourceNote">Nasdaq 100 in Indexpunkten. Produkte in Euro; Fremdwährungskurse werden zum jeweiligen Kursdatum umgerechnet.</p><div class="heat" id="heat"></div></section>
 <section class="panel marketOverview"><h2>MARKTÜBERSICHT</h2><div class="marketTableWrap" role="region" aria-label="Kurstabelle" tabindex="0"><table><thead><tr><th>Name</th><th>ACT</th><th>Tag</th><th>YTD</th><th>1 Jahr</th><th>200 days</th></tr></thead><tbody id="rows"></tbody></table></div></section>
 </div>
@@ -718,6 +734,48 @@ function heatModels(data,inputs,period){
     return {asset,points,main:metric(period),ytd:metric('ytd'),year:metric('1y')};
   }).sort((a,b)=>(b.main?.percent??-Infinity)-(a.main?.percent??-Infinity));
 }
+const marketStripUniverse=[
+  {name:'S&P 500'},
+  {name:'Nasdaq 100',key:'ndx',symbol:'^NDX',type:'Index'},
+  {name:'STOXX Europe 600'},
+  {name:'DAX',key:'dax',symbol:'^GDAXI',type:'Performanceindex'},
+  {name:'Emerging Markets'},
+  {name:'Emerging Markets ex China',key:'em_ex_china',symbol:'84X0.DE',type:'ETF · IE00BMG6Z448'},
+  {name:'China'},
+  {name:'Japan'},
+  {name:'Indien'}
+];
+function renderMarketStrip(data){
+  const spot={...data.market_strip,ndx:data.heatmap_inputs?.ndx};
+  const items=marketStripUniverse.map(cfg=>{
+    let day=null,ytd=null,date=null,source=null;
+    if(cfg.key){
+      const series=spot[cfg.key];
+      if(series?.symbol===cfg.symbol){
+        const quotes=heatDatedQuotes(series.values||[],series.dates||[]);
+        day=heatMetric(heatIndexSlice(quotes,'day'),'day',q=>q.value)?.percent??null;
+        ytd=heatMetric(heatIndexSlice(quotes,'ytd'),'ytd',q=>q.value)?.percent??null;
+        date=quotes.at(-1)?.date;
+      }
+      source=cfg.type+' · '+cfg.symbol;
+    }else{
+      const asset=(data.assets||[]).find(a=>a.name===cfg.name);
+      day=asset?.day_pct??null;ytd=asset?.ytd_pct??null;
+      date=asset?.history_dates_1w?.at(-1);source=asset?'ETF · '+asset.symbol:'ETF';
+    }
+    const status=source+(date?' · '+date:'');
+    return `<li class="marketStripItem" title="${escapeHtml(status)}"><div class="marketStripName">${escapeHtml(cfg.name)}</div><div class="marketStripDay ${cls(day)}">${sign(day)}${fmtMarket(day,'%')} <span class="marketStripPeriod">Tag</span></div><div class="marketStripYtd ${cls(ytd)}"><span class="marketStripPeriod">YTD</span> ${sign(ytd)}${fmtMarket(ytd,'%')}</div></li>`;
+  });
+  document.getElementById('marketStripItems').innerHTML=items.join('');
+}
+function marketTableMetrics(asset,inputs){
+  if(asset.symbol!=='KC=F')return {price:asset.price,currency:asset.currency,day:asset.day_pct,ytd:asset.ytd_pct,year:perfByPeriod(asset,'1y'),ma:asset.ma200_diff_pct,note:''};
+  const usd=inputs?.USD;
+  const convert=heatEuroConverter(asset.currency,{USD:heatDatedQuotes(usd?.values||[],usd?.dates||[])});
+  const metric=p=>heatMetric(heatAssetSlice(asset,p),p,convert)?.percent??null;
+  const last=heatAssetSlice(asset,'1y').at(-1);
+  return {price:last?convert(last):null,currency:'€',day:metric('day'),ytd:metric('ytd'),year:metric('1y'),ma:metric('ma200'),note:' · je US-Pfund'};
+}
 function renderHeatmap(data,inputs){
   if(!data)return;
   const models=heatModels(data,inputs,heatPeriod);
@@ -754,10 +812,11 @@ summary.innerHTML+=groupCard('',[{name:'Amerika',day:sp?.day_pct,ytd:sp?.ytd_pct
 summary.innerHTML+=groupCard('',[{name:'Öl',day:oil?.day_pct,ytd:oil?.ytd_pct},{name:'Gold',day:gold?.day_pct,ytd:gold?.ytd_pct},{name:'Silber',day:silber?.day_pct,ytd:silber?.ytd_pct}]);
 summary.innerHTML+=groupCard('',[{name:'Bitcoin',day:btc?.day_pct,ytd:btc?.ytd_pct}]);
 
+renderMarketStrip(data);
 rows.innerHTML='';
 (data.assets||[]).forEach(a=>{
-const ma=a.ma200_diff_pct,arrow=ma==null?'':ma>=0?'▲ ':'▼ ',y1=perfByPeriod(a,'1y');
-rows.innerHTML+=`<tr><td><div class="name"><span class="badge">${a.short}</span><div>${a.name}<span class="isin">${a.isin||a.symbol}</span></div></div></td><td>${fmtMarket(a.price,a.currency?' '+a.currency:'')}</td><td class="${cls(a.day_pct)}">${sign(a.day_pct)}${fmtMarket(a.day_pct,'%')}</td><td class="${cls(a.ytd_pct)}">${sign(a.ytd_pct)}${fmtMarket(a.ytd_pct,'%')}</td><td class="${cls(y1)}">${sign(y1)}${fmtMarket(y1,'%')}</td><td class="${cls(ma)}">${arrow}${sign(ma)}${fmtMarket(ma,'%')}</td></tr>`
+const m=marketTableMetrics(a,latestHeatInputs),ma=m.ma,arrow=ma==null?'':ma>=0?'▲ ':'▼ ',y1=m.year;
+rows.innerHTML+=`<tr><td><div class="name"><span class="badge">${a.short}</span><div>${a.name}<span class="isin">${a.isin||a.symbol}${m.note}</span></div></div></td><td>${fmtMarket(m.price,m.currency?' '+m.currency:'')}</td><td class="${cls(m.day)}">${sign(m.day)}${fmtMarket(m.day,'%')}</td><td class="${cls(m.ytd)}">${sign(m.ytd)}${fmtMarket(m.ytd,'%')}</td><td class="${cls(y1)}">${sign(y1)}${fmtMarket(y1,'%')}</td><td class="${cls(ma)}">${arrow}${sign(ma)}${fmtMarket(ma,'%')}</td></tr>`
 });
 
 renderHeatmap(data,latestHeatInputs);
