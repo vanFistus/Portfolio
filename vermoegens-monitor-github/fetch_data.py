@@ -14,7 +14,7 @@ ASSETS = [
     {"name": "Emerging Markets", "short": "EM", "isin": "IE00BKM4GZ66", "symbol": "IQQE.DE", "category": "Aktien"},
     {"name": "China", "short": "CN", "isin": "A2PGQN", "symbol": "IQQC.DE", "category": "Aktien"},
     {"name": "Indien", "short": "IN", "isin": "IE00BZCQB185", "symbol": "QDV5.DE", "category": "Aktien"},
-    {"name": "Japan", "short": "JP", "isin": "IE00B4L5YX21", "symbol": "SJPA.L", "category": "Aktien"},
+    {"name": "Japan", "short": "JP", "isin": "IE00B4L5YX21", "symbol": "EUNN.DE", "currency": "EUR", "category": "Aktien"},
     {"name": "Bitcoin", "short": "₿", "isin": "GB00BJYDH287", "symbol": "BTC-EUR", "category": "Bitcoin"},
     {"name": "Gold", "short": "Au", "isin": "DE000A0S9GB0", "symbol": "4GLD.DE", "category": "Rohstoffe"},
     {"name": "Silber", "short": "Ag", "isin": "JE00B1VS3333", "symbol": "PHAG.MI", "category": "Rohstoffe"},
@@ -39,7 +39,7 @@ def get_close(symbol, period="10y", interval="1d"):
     try:
         # Für Tagesdaten bewusst "max": dadurch bleiben 3/5/10 Jahre
         # stabil verfügbar, sofern Yahoo für den Ticker genügend Historie hat.
-        extended_daily = {"PHAG.MI", "^NDX", "EURUSD=X", "EURGBP=X"}
+        extended_daily = {"EUNN.DE", "PHAG.MI", "^NDX", "EURUSD=X", "EURGBP=X"}
         effective_period = "max" if interval == "1d" and symbol not in extended_daily else period
         hist = yf.download(
             symbol,
@@ -149,7 +149,7 @@ def get(asset):
     if close.empty:
         a.update(
             price=None,
-            currency="",
+            currency=a.get("currency", ""),
             day_pct=None,
             ytd_pct=None,
             ma200_diff_pct=None,
@@ -171,7 +171,7 @@ def get(asset):
     ma200 = clean(close.tail(200).mean()) if len(close) >= 200 else None
 
     try:
-        currency = yf.Ticker(a["symbol"]).fast_info.get("currency", "")
+        currency = a.get("currency") or yf.Ticker(a["symbol"]).fast_info.get("currency", "")
     except Exception:
         currency = ""
 
