@@ -22,9 +22,9 @@
 table{width:100%;border-collapse:collapse}th{color:#b8c9dc;font-size:13px;text-align:right;padding:13px 14px;background:#0d1a2a}th:first-child{text-align:left}td{padding:13px 14px;border-top:1px solid rgba(91,126,160,.35);text-align:right;font-weight:750}td:first-child{text-align:left}
 .name{display:flex;gap:12px;align-items:center}.badge{width:28px;height:28px;border-radius:50%;background:var(--blue);display:grid;place-items:center;color:#001726;font-weight:900;font-size:12px;flex:none}.isin{display:block;color:#8fb1d0;font-size:12px;margin-top:3px;font-weight:600}
 .pos{color:var(--green)}.neg{color:var(--red)}.muted{color:var(--muted)}
-.heat{height:374px;padding:8px 12px 12px}
-.heatMapField{position:relative;width:100%;height:100%}
-.heatCell{position:absolute;display:flex;padding:4px;box-sizing:border-box;container-type:size}
+.heat{height:374px;padding:8px 12px 12px;overflow:auto;scrollbar-gutter:stable}
+.heatMapField{display:flex;flex-wrap:wrap;align-items:flex-start;align-content:flex-start;gap:8px}
+.heatCell{display:flex;flex:none;box-sizing:border-box;container-type:size}
 .heat .tile{display:grid;grid-template-rows:16px minmax(0,1fr) 26px;gap:2px;flex:1;min-width:0;padding:8px 10px;border:1px solid rgba(255,255,255,.10);border-radius:11px}
 @container(max-height:105px){
   .heat .tile{grid-template-rows:15px minmax(0,1fr) 13px;padding:6px 8px}
@@ -51,7 +51,7 @@ table{width:100%;border-collapse:collapse}th{color:#b8c9dc;font-size:13px;text-a
 .heat .heatMissing{color:#c1d0df}
 .heatSourceNote{color:#a7bbce;font-size:12px;padding:10px 16px 0;margin:0}
 @media(max-width:965px){.heat{height:470px}}
-@media(max-width:620px){.heat{height:728px;padding:7px}.heatCell{padding:3px}}
+@media(max-width:620px){.heat{height:728px;padding:7px}}
 .g2{background:linear-gradient(135deg,#107a42,#063d23)}.g1{background:linear-gradient(135deg,#155d3a,#123623)}.r1{background:linear-gradient(135deg,#64313b,#3a1820)}.r2{background:linear-gradient(135deg,#8a2437,#44121d)}.neutral{background:linear-gradient(135deg,#2b3a4e,#182435)}
 .footer{text-align:center;color:var(--muted);font-size:13px;margin-top:16px}
 .legendItem{display:flex;align-items:center;gap:8px}.legendDot{width:13px;height:13px;border-radius:50%;display:inline-block}.legendPerf{font-weight:900}
@@ -159,7 +159,7 @@ table{width:100%;border-collapse:collapse}th{color:#b8c9dc;font-size:13px;text-a
     <ul class="marketStripItems" id="marketStripItems"></ul>
   </div>
 </section>
-<section class="panel"><h2 style="display:flex;justify-content:space-between;align-items:center"><span>PERFORMANCE HEATMAP</span><select id="heatPeriodSelect" style="background:#0b1726;color:white;border:1px solid #27435e;border-radius:8px;padding:6px 10px"><option value="day" selected>Tag</option><option value="5d">1 Woche</option><option value="1mo">1 Monat</option><option value="ytd">YTD</option><option value="1y">1 Jahr</option><option value="3y">3 Jahre</option><option value="5y">5 Jahre</option><option value="10y">10 Jahre</option><option value="ma200">200-Tage-Linie</option></select></h2><p class="heatSourceNote" id="heatSourceNote">Nasdaq 100 in Punkten, Produkte in Euro. Die 200-Tage-Linie zeigt den Abstand zum Durchschnitt.</p><div class="heat" id="heat"></div></section>
+<section class="panel"><h2 style="display:flex;justify-content:space-between;align-items:center"><span>PERFORMANCE HEATMAP</span><select id="heatPeriodSelect" style="background:#0b1726;color:white;border:1px solid #27435e;border-radius:8px;padding:6px 10px"><option value="day" selected>Tag</option><option value="5d">1 Woche</option><option value="1mo">1 Monat</option><option value="ytd">YTD</option><option value="1y">1 Jahr</option><option value="3y">3 Jahre</option><option value="5y">5 Jahre</option><option value="10y">10 Jahre</option><option value="ma200">200-Tage-Linie</option></select></h2><p class="heatSourceNote" id="heatSourceNote">Sortiert nach Rendite. Je stärker die Bewegung, desto größer die Fläche; kleine Kacheln behalten eine Mindestgröße. Nasdaq 100 in Punkten, Produkte in Euro.</p><div class="heat" id="heat"></div></section>
 <section class="panel marketOverview"><h2>MARKTÜBERSICHT</h2><div class="marketTableWrap" role="region" aria-label="Kurstabelle" tabindex="0"><table><thead><tr><th>Name</th><th>ACT</th><th>Tag</th><th>YTD</th><th>1 Jahr</th><th>200 days</th></tr></thead><tbody id="rows"></tbody></table></div></section>
 </div>
 
@@ -799,50 +799,45 @@ function marketTableMetrics(asset,inputs){
   const last=heatAssetSlice(asset,'1y').at(-1);
   return {price:last?convert(last):null,currency:'€',day:metric('day'),ytd:metric('ytd'),year:metric('1y'),ma:metric('ma200'),note:' · je US-Pfund'};
 }
-// Each split allocates rectangle area by the sum of move weights.
-function heatRectangles(models,mode){
-  const maxAbs=Math.max(.01,...models.map(x=>Math.abs(x.main?.percent||0)));
-  const tiles=models.map(x=>{
-    const strength=Math.sqrt(Math.abs(x.main?.percent||0)/maxAbs);
-    return {...x,weight:1+.8*strength,fontBoost:6*strength,nameBoost:2*strength};
+// Keep a readable floor; above it, rectangle area follows the absolute return.
+function rankHeatTiles(models,width,height){
+  const ranked=[...models].sort((a,b)=>{
+    const v=a.main?.percent??-Infinity,w=b.main?.percent??-Infinity;
+    return v===w?0:w-v;
   });
-  const result=[];
-  const weight=xs=>xs.reduce((sum,t)=>sum+t.weight,0);
-  function put(t,r){result.push({...t,...r});}
-  function split(groups,box,axis,draw){
-    const total=groups.reduce((sum,g)=>sum+weight(g),0);
-    let offset=0;
-    for(const group of groups){
-      if(!group.length)continue;
-      const share=weight(group)/total;
-      const piece=axis==='x'
-        ?{x:box.x+box.w*offset,y:box.y,w:box.w*share,h:box.h}
-        :{x:box.x,y:box.y+box.h*offset,w:box.w,h:box.h*share};
-      draw(group,piece);offset+=share;
+  const maxAbs=Math.max(.01,...ranked.map(x=>Math.abs(x.main?.percent||0)));
+  const gap=8, aspect=.55;
+  const minWidth=Math.min(width,width<520?134:148);
+  const ceiling=Math.max(minWidth,Math.min(width,336,width*(width<520?.84:.40)));
+  const strengths=ranked.map(x=>Math.sqrt(Math.abs(x.main?.percent||0)/maxAbs));
+  function sizes(cap){
+    return strengths.map(strength=>{
+      const w=Math.min(width,Math.max(minWidth,cap*strength));
+      return {w,h:w*aspect};
+    });
+  }
+  function wrappedHeight(tiles){
+    let currentW=0,currentH=0,totalH=0;
+    for(const tile of tiles){
+      if(currentW&&currentW+gap+tile.w>width+.005){
+        totalH+=currentH+gap;currentW=0;currentH=0;
+      }
+      currentW+=(currentW?gap:0)+tile.w;
+      currentH=Math.max(currentH,tile.h);
     }
+    return totalH+currentH;
   }
-  const whole={x:0,y:0,w:1,h:1};
-  const chunks=(xs,n)=>Array.from({length:Math.ceil(xs.length/n)},(_,i)=>xs.slice(i*n,(i+1)*n));
-  const pair=(xs,r)=>split(xs.map(t=>[t]),r,'y',(g,spot)=>put(g[0],spot));
-  if(mode==='small'){
-    split(chunks(tiles,4),whole,'y',(band,r)=>split(chunks(band,2),r,'x',pair));
-  }else if(mode==='medium'){
-    split(chunks(tiles,6),whole,'y',(band,r)=>split(chunks(band,3),r,'x',
-      (group,spot)=>split([group.slice(0,1),group.slice(1)],spot,'x',pair)));
-  }else{
-    split(chunks(tiles,6),whole,'x',(half,r)=>split(chunks(half,3),r,'y',
-      (group,spot)=>split([group.slice(0,1),group.slice(1)],spot,'x',pair)));
-  }
-  return result;
-}
-function heatLayoutMode(){
-  return window.matchMedia('(max-width:620px)').matches?'small':window.matchMedia('(max-width:965px)').matches?'medium':'large';
+  let cap=ceiling;
+  while(cap>minWidth&&wrappedHeight(sizes(cap))>height-.25)cap=Math.max(minWidth,cap-2);
+  return sizes(cap).map(({w,h},i)=>({...ranked[i],w,h,fontBoost:6*strengths[i],nameBoost:2*strengths[i]}));
 }
 function renderHeatmap(data,inputs){
   if(!data)return;
   const models=heatModels(data,inputs,heatPeriod);
-  const tiles=heatRectangles(models,heatLayoutMode());
-  const pct=n=>(100*n).toFixed(5)+'%';
+  const mobile=window.matchMedia('(max-width:620px)').matches;
+  const width=Math.max(1,(heat.clientWidth||(mobile?350:1150))-(mobile?15:25));
+  const height=Math.max(1,(heat.clientHeight||(mobile?728:374))-(mobile?14:20));
+  const tiles=rankHeatTiles(models,width,height);
   heat.innerHTML=`<div class="heatMapField">${tiles.map(x=>{
     const a=x.asset,m=x.main,p=m?.percent??null,ytd=x.ytd?.percent??null,y1=x.year?.percent??null;
     const unit=x.points?' Indexpunkte':' €';
@@ -850,7 +845,7 @@ function renderHeatmap(data,inputs){
     const source=x.points?'Nasdaq-100 Price Index (^NDX)':a.symbol+(a.category==='Aktien'?' · ETF':'');
     const hint=m?source+' · '+m.startDate+' bis '+m.date:source;
     const endText=m?heatSigned(m.delta,format)+(x.points?'':unit)+' auf '+format.format(m.end)+unit:'';
-    return `<div class="heatCell" style="left:${pct(x.x)};top:${pct(x.y)};width:${pct(x.w)};height:${pct(x.h)}"><div class="tile ${heatClass(p)}" style="--heat-font-boost:${x.fontBoost.toFixed(2)}px;--heat-name-boost:${x.nameBoost.toFixed(2)}px" title="${escapeHtml(hint)}"><div class="tname">${escapeHtml(a.name)}</div><div class="tpctRow">${m?`<div class="tpct">${heatSigned(p,heatMoneyFormat)} %</div><div class="heatMove">${endText}</div>`:'<div class="heatMissing">Kursänderung nicht verfügbar</div>'}</div><div class="heatMeta"><div class="ytd ${cls(ytd)}">YTD ${sign(ytd)}${fmtMarket(ytd,'%')}</div><div class="ytd ${cls(y1)}">1 Jahr ${sign(y1)}${fmtMarket(y1,'%')}</div></div></div></div>`;
+    return `<div class="heatCell" style="width:${x.w.toFixed(2)}px;height:${x.h.toFixed(2)}px"><div class="tile ${heatClass(p)}" style="--heat-font-boost:${x.fontBoost.toFixed(2)}px;--heat-name-boost:${x.nameBoost.toFixed(2)}px" title="${escapeHtml(hint)}"><div class="tname">${escapeHtml(a.name)}</div><div class="tpctRow">${m?`<div class="tpct">${heatSigned(p,heatMoneyFormat)} %</div><div class="heatMove">${endText}</div>`:'<div class="heatMissing">Kursänderung nicht verfügbar</div>'}</div><div class="heatMeta"><div class="ytd ${cls(ytd)}">YTD ${sign(ytd)}${fmtMarket(ytd,'%')}</div><div class="ytd ${cls(y1)}">1 Jahr ${sign(y1)}${fmtMarket(y1,'%')}</div></div></div></div>`;
   }).join('')}</div>`;
 }
 async function load(){
@@ -986,7 +981,7 @@ if(pinnedMetric)closePinnedTooltip();
 document.addEventListener('keydown',event=>{if(event.key==='Escape'&&pinnedMetric)closePinnedTooltip()});
 
 load().catch(e=>{updated.textContent='Fehler beim Laden der Daten.';console.error(e)});
-document.getElementById('heatPeriodSelect').addEventListener('change',e=>{heatPeriod=e.target.value;renderHeatmap(latestData,latestHeatInputs)});
+document.getElementById('heatPeriodSelect').addEventListener('change',e=>{heatPeriod=e.target.value;renderHeatmap(latestData,latestHeatInputs);heat.scrollTop=0;});
 document.getElementById('portfolioPeriodSelect').addEventListener('change',e=>{portfolioPeriod=e.target.value;drawPortfolioChart(latestData)});
 document.getElementById('portfolioLegend').addEventListener('click',e=>{
   const button=e.target.closest('button[data-series]');
@@ -998,16 +993,14 @@ portfolioCanvas.addEventListener('pointerleave',clearPortfolioHover);
 portfolioCanvas.addEventListener('pointercancel',clearPortfolioHover);
 document.addEventListener('keydown',e=>{if(e.key==='Escape')clearPortfolioHover()});
 window.addEventListener('resize',()=>drawPortfolioChart(latestData));
-for(const width of ['(max-width:620px)','(max-width:965px)']){
-  window.matchMedia(width).addEventListener('change',()=>renderHeatmap(latestData,latestHeatInputs));
-}
+window.addEventListener('resize',()=>renderHeatmap(latestData,latestHeatInputs));
 
 function showTab(tab){
 clearPortfolioHover();
 document.getElementById('mainTab').style.display=tab==='main'?'block':'none';
 document.getElementById('portfolioTab').style.display=tab==='portfolio'?'block':'none';
 document.querySelectorAll('.navtab').forEach(x=>x.classList.remove('active'));
-if(tab==='main'){document.querySelectorAll('.navtab')[0].classList.add('active')}else{document.querySelectorAll('.navtab')[1].classList.add('active');drawPortfolioChart(latestData)}
+if(tab==='main'){document.querySelectorAll('.navtab')[0].classList.add('active');renderHeatmap(latestData,latestHeatInputs)}else{document.querySelectorAll('.navtab')[1].classList.add('active');drawPortfolioChart(latestData)}
 }
 
 setInterval(load,30000);
