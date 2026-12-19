@@ -22,9 +22,26 @@
 table{width:100%;border-collapse:collapse}th{color:#b8c9dc;font-size:13px;text-align:right;padding:13px 14px;background:#0d1a2a}th:first-child{text-align:left}td{padding:13px 14px;border-top:1px solid rgba(91,126,160,.35);text-align:right;font-weight:750}td:first-child{text-align:left}
 .name{display:flex;gap:12px;align-items:center}.badge{width:28px;height:28px;border-radius:50%;background:var(--blue);display:grid;place-items:center;color:#001726;font-weight:900;font-size:12px;flex:none}.isin{display:block;color:#8fb1d0;font-size:12px;margin-top:3px;font-weight:600}
 .pos{color:var(--green)}.neg{color:var(--red)}.muted{color:var(--muted)}
-.heat{height:374px;padding:12px 16px 16px;display:flex;flex-direction:column;gap:8px}
-.heatRow{display:flex;gap:8px;flex:var(--heat-row-weight,1) 1 0;min-height:102px;min-width:0}
-.heat .tile{display:grid;grid-template-rows:16px minmax(0,1fr) 26px;gap:2px;flex:var(--heat-weight,1) 1 0;min-width:0;padding:8px 10px;border:1px solid rgba(255,255,255,.10);border-radius:11px}
+.heat{height:374px;padding:8px 12px 12px}
+.heatMapField{position:relative;width:100%;height:100%}
+.heatCell{position:absolute;display:flex;padding:4px;box-sizing:border-box;container-type:size}
+.heat .tile{display:grid;grid-template-rows:16px minmax(0,1fr) 26px;gap:2px;flex:1;min-width:0;padding:8px 10px;border:1px solid rgba(255,255,255,.10);border-radius:11px}
+@container(max-height:105px){
+  .heat .tile{grid-template-rows:15px minmax(0,1fr) 13px;padding:6px 8px}
+  .heat .heatMeta{display:flex;gap:6px;flex-wrap:wrap}
+  .heat .heatMeta .ytd{font-size:10px;white-space:nowrap}
+}
+@container(max-width:155px){
+  .heat .tile{padding-inline:6px}
+  .heat .tpctRow{display:grid;align-content:center;row-gap:2px}
+  .heat .heatMove{font-size:10px}
+  .heat .heatMove::before{content:none}
+}
+@container(max-height:89px) and (max-width:155px){
+  .heat .tile{grid-template-rows:14px minmax(0,1fr) 12px;padding-block:4px;gap:1px}
+  .heat .heatMeta .ytd{font-size:9px}
+  .heat .tpct{font-size:calc(13px + var(--heat-font-boost,0px) * .65)}
+}
 .heat .tname{font-size:calc(clamp(11px,1vw,13px) + var(--heat-name-boost,0px));line-height:16px;font-weight:850;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .heat .tpctRow{display:flex;align-items:baseline;align-content:center;flex-wrap:wrap;column-gap:6px;row-gap:1px;min-width:0}
 .heat .tpct{font-size:calc(clamp(15px,1.35vw,19px) + var(--heat-font-boost,0px));line-height:1.04;font-weight:950;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
@@ -33,16 +50,8 @@ table{width:100%;border-collapse:collapse}th{color:#b8c9dc;font-size:13px;text-a
 .heat .ytd,.heat .heatMissing{font-size:clamp(11px,.95vw,13px);line-height:13px;font-weight:750}
 .heat .heatMissing{color:#c1d0df}
 .heatSourceNote{color:#a7bbce;font-size:12px;padding:10px 16px 0;margin:0}
-@media(max-width:965px){.heat{height:470px}.heatRow{min-height:102px}}
-@media(max-width:620px){
-  .heat{height:728px;padding:10px;gap:6px}
-  .heatRow{gap:6px;min-height:108px}
-  .heat .tile{padding:7px;grid-template-rows:16px minmax(0,1fr) 26px}
-  .heat .tpctRow{display:grid;align-content:center;row-gap:3px}
-  .heat .tpct{font-size:calc(15px + var(--heat-font-boost,0px) * .75)}
-  .heat .heatMove{font-size:10.5px}
-  .heat .heatMove::before{content:none}
-}
+@media(max-width:965px){.heat{height:470px}}
+@media(max-width:620px){.heat{height:728px;padding:7px}.heatCell{padding:3px}}
 .g2{background:linear-gradient(135deg,#107a42,#063d23)}.g1{background:linear-gradient(135deg,#155d3a,#123623)}.r1{background:linear-gradient(135deg,#64313b,#3a1820)}.r2{background:linear-gradient(135deg,#8a2437,#44121d)}.neutral{background:linear-gradient(135deg,#2b3a4e,#182435)}
 .footer{text-align:center;color:var(--muted);font-size:13px;margin-top:16px}
 .legendItem{display:flex;align-items:center;gap:8px}.legendDot{width:13px;height:13px;border-radius:50%;display:inline-block}.legendPerf{font-weight:900}
@@ -790,35 +799,59 @@ function marketTableMetrics(asset,inputs){
   const last=heatAssetSlice(asset,'1y').at(-1);
   return {price:last?convert(last):null,currency:'€',day:metric('day'),ytd:metric('ytd'),year:metric('1y'),ma:metric('ma200'),note:' · je US-Pfund'};
 }
-function heatTileLayout(models,columns){
+// Each split allocates rectangle area by the sum of move weights.
+function heatRectangles(models,mode){
   const maxAbs=Math.max(.01,...models.map(x=>Math.abs(x.main?.percent||0)));
-  const rows=[];
-  for(let i=0;i<models.length;i+=columns){
-    const tiles=models.slice(i,i+columns).map(x=>{
-      const strength=Math.sqrt(Math.abs(x.main?.percent||0)/maxAbs);
-      return {...x,weight:1+1.10*strength,fontBoost:6*strength,nameBoost:2*strength};
-    });
-    const rowWeight=tiles.reduce((sum,t)=>sum+t.weight,0)/tiles.length;
-    rows.push({rowWeight,tiles});
+  const tiles=models.map(x=>{
+    const strength=Math.sqrt(Math.abs(x.main?.percent||0)/maxAbs);
+    return {...x,weight:1+.8*strength,fontBoost:6*strength,nameBoost:2*strength};
+  });
+  const result=[];
+  const weight=xs=>xs.reduce((sum,t)=>sum+t.weight,0);
+  function put(t,r){result.push({...t,...r});}
+  function split(groups,box,axis,draw){
+    const total=groups.reduce((sum,g)=>sum+weight(g),0);
+    let offset=0;
+    for(const group of groups){
+      if(!group.length)continue;
+      const share=weight(group)/total;
+      const piece=axis==='x'
+        ?{x:box.x+box.w*offset,y:box.y,w:box.w*share,h:box.h}
+        :{x:box.x,y:box.y+box.h*offset,w:box.w,h:box.h*share};
+      draw(group,piece);offset+=share;
+    }
   }
-  return rows;
+  const whole={x:0,y:0,w:1,h:1};
+  const chunks=(xs,n)=>Array.from({length:Math.ceil(xs.length/n)},(_,i)=>xs.slice(i*n,(i+1)*n));
+  const pair=(xs,r)=>split(xs.map(t=>[t]),r,'y',(g,spot)=>put(g[0],spot));
+  if(mode==='small'){
+    split(chunks(tiles,4),whole,'y',(band,r)=>split(chunks(band,2),r,'x',pair));
+  }else if(mode==='medium'){
+    split(chunks(tiles,6),whole,'y',(band,r)=>split(chunks(band,3),r,'x',
+      (group,spot)=>split([group.slice(0,1),group.slice(1)],spot,'x',pair)));
+  }else{
+    split(chunks(tiles,6),whole,'x',(half,r)=>split(chunks(half,3),r,'y',
+      (group,spot)=>split([group.slice(0,1),group.slice(1)],spot,'x',pair)));
+  }
+  return result;
 }
-function heatColumns(){
-  return window.matchMedia('(max-width:620px)').matches?2:window.matchMedia('(max-width:965px)').matches?3:4;
+function heatLayoutMode(){
+  return window.matchMedia('(max-width:620px)').matches?'small':window.matchMedia('(max-width:965px)').matches?'medium':'large';
 }
 function renderHeatmap(data,inputs){
   if(!data)return;
   const models=heatModels(data,inputs,heatPeriod);
-  const rows=heatTileLayout(models,heatColumns());
-  heat.innerHTML=rows.map(({rowWeight,tiles})=>`<div class="heatRow" style="--heat-row-weight:${rowWeight.toFixed(3)}">${tiles.map(x=>{
+  const tiles=heatRectangles(models,heatLayoutMode());
+  const pct=n=>(100*n).toFixed(5)+'%';
+  heat.innerHTML=`<div class="heatMapField">${tiles.map(x=>{
     const a=x.asset,m=x.main,p=m?.percent??null,ytd=x.ytd?.percent??null,y1=x.year?.percent??null;
     const unit=x.points?' Indexpunkte':' €';
     const format=x.points?heatPointsFormat:heatMoneyFormat;
     const source=x.points?'Nasdaq-100 Price Index (^NDX)':a.symbol+(a.category==='Aktien'?' · ETF':'');
     const hint=m?source+' · '+m.startDate+' bis '+m.date:source;
     const endText=m?heatSigned(m.delta,format)+(x.points?'':unit)+' auf '+format.format(m.end)+unit:'';
-    return `<div class="tile ${heatClass(p)}" style="--heat-weight:${x.weight.toFixed(3)};--heat-font-boost:${x.fontBoost.toFixed(2)}px;--heat-name-boost:${x.nameBoost.toFixed(2)}px" title="${escapeHtml(hint)}"><div class="tname">${escapeHtml(a.name)}</div><div class="tpctRow">${m?`<div class="tpct">${heatSigned(p,heatMoneyFormat)} %</div><div class="heatMove">${endText}</div>`:'<div class="heatMissing">Kursänderung nicht verfügbar</div>'}</div><div class="heatMeta"><div class="ytd ${cls(ytd)}">YTD ${sign(ytd)}${fmtMarket(ytd,'%')}</div><div class="ytd ${cls(y1)}">1 Jahr ${sign(y1)}${fmtMarket(y1,'%')}</div></div></div>`;
-  }).join('')}</div>`).join('');
+    return `<div class="heatCell" style="left:${pct(x.x)};top:${pct(x.y)};width:${pct(x.w)};height:${pct(x.h)}"><div class="tile ${heatClass(p)}" style="--heat-font-boost:${x.fontBoost.toFixed(2)}px;--heat-name-boost:${x.nameBoost.toFixed(2)}px" title="${escapeHtml(hint)}"><div class="tname">${escapeHtml(a.name)}</div><div class="tpctRow">${m?`<div class="tpct">${heatSigned(p,heatMoneyFormat)} %</div><div class="heatMove">${endText}</div>`:'<div class="heatMissing">Kursänderung nicht verfügbar</div>'}</div><div class="heatMeta"><div class="ytd ${cls(ytd)}">YTD ${sign(ytd)}${fmtMarket(ytd,'%')}</div><div class="ytd ${cls(y1)}">1 Jahr ${sign(y1)}${fmtMarket(y1,'%')}</div></div></div></div>`;
+  }).join('')}</div>`;
 }
 async function load(){
 const [res,fundamentalsPayload]=await Promise.all([fetch('data/market_data.json?ts='+Date.now()),loadFundamentals()]);
