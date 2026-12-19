@@ -39,7 +39,8 @@ def get_close(symbol, period="10y", interval="1d"):
     try:
         # Für Tagesdaten bewusst "max": dadurch bleiben 3/5/10 Jahre
         # stabil verfügbar, sofern Yahoo für den Ticker genügend Historie hat.
-        effective_period = "max" if interval == "1d" and symbol != "PHAG.MI" else period
+        extended_daily = {"PHAG.MI", "^NDX", "EURUSD=X", "EURGBP=X"}
+        effective_period = "max" if interval == "1d" and symbol not in extended_daily else period
         hist = yf.download(
             symbol,
             period=effective_period,
@@ -249,6 +250,24 @@ for cat in ["Aktien", "Rohstoffe", "Bitcoin"]:
     )
 
 
+
+# Additional observations used only in the heatmap. Keep prior observations
+# on a transient upstream fetch failure rather than relabelling a proxy.
+heat_path = "data/market_data.json"
+try:
+    with open(heat_path, encoding="utf-8") as handle:
+        heat_previous = json.load(handle).get("heatmap_inputs", {})
+except (OSError, ValueError):
+    heat_previous = {}
+
+heat_inputs = {}
+for key, symbol in {"ndx": "^NDX", "USD": "EURUSD=X", "GBP": "EURGBP=X"}.items():
+    series = get_close(symbol, "10y", "1d")
+    if len(series) >= 2:
+        heat_inputs[key] = {"symbol": symbol, "values": hist_list(series), "dates": hist_dates(series)}
+    elif heat_previous.get(key, {}).get("symbol") == symbol:
+        heat_inputs[key] = heat_previous[key]
+
 os.makedirs("data", exist_ok=True)
 
 with open("data/market_data.json", "w", encoding="utf-8") as handle:
@@ -257,6 +276,7 @@ with open("data/market_data.json", "w", encoding="utf-8") as handle:
             "updated": datetime.now().strftime("%d.%m.%Y, %H:%M"),
             "assets": assets,
             "summary": summary,
+            "heatmap_inputs": heat_inputs,
         },
         handle,
         ensure_ascii=False,

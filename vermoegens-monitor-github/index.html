@@ -12,7 +12,15 @@
 table{width:100%;border-collapse:collapse}th{color:#b8c9dc;font-size:13px;text-align:right;padding:13px 14px;background:#0d1a2a}th:first-child{text-align:left}td{padding:13px 14px;border-top:1px solid rgba(91,126,160,.35);text-align:right;font-weight:750}td:first-child{text-align:left}
 .name{display:flex;gap:12px;align-items:center}.badge{width:28px;height:28px;border-radius:50%;background:var(--blue);display:grid;place-items:center;color:#001726;font-weight:900;font-size:12px;flex:none}.isin{display:block;color:#8fb1d0;font-size:12px;margin-top:3px;font-weight:600}
 .pos{color:var(--green)}.neg{color:var(--red)}.muted{color:var(--muted)}
-.heat{padding:18px;display:grid;grid-template-columns:repeat(12,1fr);gap:10px}.tile{min-height:104px;border-radius:12px;padding:14px;border:1px solid rgba(255,255,255,.08)}.tile .tname{font-weight:900;margin-bottom:8px}.tile .tpct{font-size:26px;font-weight:950}.tile .ytd{font-size:14px;margin-top:6px}.g2{background:linear-gradient(135deg,#107a42,#063d23)}.g1{background:linear-gradient(135deg,#155d3a,#123623)}.r1{background:linear-gradient(135deg,#64313b,#3a1820)}.r2{background:linear-gradient(135deg,#8a2437,#44121d)}.neutral{background:linear-gradient(135deg,#2b3a4e,#182435)}
+.heat{padding:18px;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:10px}
+.heat .tile{grid-column:span var(--heat-columns,4);min-width:0}
+.heat .tpctRow{display:flex;align-items:baseline;gap:7px;flex-wrap:wrap;margin-bottom:8px}
+.heat .heatMove{font-size:clamp(13px,1.3vw,17px);font-weight:800;white-space:nowrap;color:#f0f5fb}
+.heat .heatMove::before{content:'|';color:#b4c5d6;padding-right:7px}
+.heat .heatMissing{color:#c1d0df;font-size:13px;font-weight:600}
+.heatSourceNote{color:#a7bbce;font-size:12px;padding:12px 18px 0;margin:0}
+@media(max-width:900px){.heat .tile{grid-column:span 6}}
+@media(max-width:520px){.heat .tile{grid-column:span 12}}.tile{min-height:104px;border-radius:12px;padding:14px;border:1px solid rgba(255,255,255,.08)}.tile .tname{font-weight:900;margin-bottom:8px}.tile .tpct{font-size:26px;font-weight:950}.tile .ytd{font-size:14px;margin-top:6px}.g2{background:linear-gradient(135deg,#107a42,#063d23)}.g1{background:linear-gradient(135deg,#155d3a,#123623)}.r1{background:linear-gradient(135deg,#64313b,#3a1820)}.r2{background:linear-gradient(135deg,#8a2437,#44121d)}.neutral{background:linear-gradient(135deg,#2b3a4e,#182435)}
 .chartbox{padding:16px;display:grid;gap:12px}.mini{background:#0b1726;border:1px solid rgba(91,126,160,.35);border-radius:14px;padding:14px}canvas{width:100%;height:110px}.footer{text-align:center;color:var(--muted);font-size:13px;margin-top:16px}
 .legendItem{display:flex;align-items:center;gap:8px}.legendDot{width:13px;height:13px;border-radius:50%;display:inline-block}.legendPerf{font-weight:900}
 
@@ -117,7 +125,7 @@ table{width:100%;border-collapse:collapse}th{color:#b8c9dc;font-size:13px;text-a
 <div class="panel"><h2>MARKTÜBERSICHT</h2><table><thead><tr><th>Name</th><th>ACT</th><th>Tag</th><th>YTD</th><th>1 Jahr</th><th>200 days</th></tr></thead><tbody id="rows"></tbody></table></div>
 <div class="panel"><h2 style="display:flex;justify-content:space-between;align-items:center"><span>MARKT-CHARTS</span><select id="periodSelect" style="background:#0b1726;color:white;border:1px solid #27435e;border-radius:8px;padding:6px 10px"><option value="day">Tag</option><option value="5d">1 Woche</option><option value="1mo">1 Monat</option><option value="ytd" selected>YTD</option><option value="1y">1 Jahr</option><option value="3y">3 Jahre</option><option value="5y">5 Jahre</option><option value="10y">10 Jahre</option><option value="ma200">200 days</option></select></h2><div class="chartbox" id="charts"></div></div>
 </section>
-<section class="panel" style="margin-top:18px"><h2 style="display:flex;justify-content:space-between;align-items:center"><span>PERFORMANCE HEATMAP</span><select id="heatPeriodSelect" style="background:#0b1726;color:white;border:1px solid #27435e;border-radius:8px;padding:6px 10px"><option value="day" selected>Tag</option><option value="5d">1 Woche</option><option value="1mo">1 Monat</option><option value="ytd">YTD</option><option value="1y">1 Jahr</option><option value="3y">3 Jahre</option><option value="5y">5 Jahre</option><option value="10y">10 Jahre</option><option value="ma200">200 days</option></select></h2><div class="heat" id="heat"></div></section>
+<section class="panel" style="margin-top:18px"><h2 style="display:flex;justify-content:space-between;align-items:center"><span>PERFORMANCE HEATMAP</span><select id="heatPeriodSelect" style="background:#0b1726;color:white;border:1px solid #27435e;border-radius:8px;padding:6px 10px"><option value="day" selected>Tag</option><option value="5d">1 Woche</option><option value="1mo">1 Monat</option><option value="ytd">YTD</option><option value="1y">1 Jahr</option><option value="3y">3 Jahre</option><option value="5y">5 Jahre</option><option value="10y">10 Jahre</option><option value="ma200">200-Tage-Linie</option></select></h2><p class="heatSourceNote" id="heatSourceNote">Nasdaq 100 in Indexpunkten. Produkte in Euro; Fremdwährungskurse werden zum jeweiligen Kursdatum umgerechnet.</p><div class="heat" id="heat"></div></section>
 </div>
 
 <div id="portfolioTab" style="display:none">
@@ -176,22 +184,13 @@ table{width:100%;border-collapse:collapse}th{color:#b8c9dc;font-size:13px;text-a
 function fmt(n,s='',d=2){if(n==null||Number.isNaN(n))return '—';return new Intl.NumberFormat('de-DE',{minimumFractionDigits:d,maximumFractionDigits:d}).format(n)+s}
 function cls(n){return n>0?'pos':n<0?'neg':'muted'}function sign(n){return n>0?'+':''}
 function heatClass(n){if(n==null)return'neutral';if(n>2)return'g2';if(n>0)return'g1';if(n<-2)return'r2';if(n<0)return'r1';return'neutral'}
-function formatAbsoluteValue(asset){
-if(!asset||asset.price==null)return '';
-const value=new Intl.NumberFormat('de-DE',{minimumFractionDigits:2,maximumFractionDigits:2}).format(asset.price),currency=asset.currency||'';
-if(currency==='USD')return '$'+value;
-if(currency==='EUR')return value+' €';
-if(currency==='GBP')return '£'+value;
-if(currency==='GBp'||currency==='GBX')return value+' GBp';
-if(currency==='JPY')return '¥'+value;
-return currency?value+' '+currency:value;
-}
 function clock(){document.getElementById('clock').textContent=new Date().toLocaleTimeString('de-DE')}setInterval(clock,1000);clock();
 
 let currentPeriod='ytd';
 let heatPeriod='day';
 let portfolioPeriod='ytd';
 let latestData=null;
+let latestHeatInputs=null;
 
 const portfolioUniverse=[
 {name:'S&P 500',color:'#2eb6ff'},
@@ -660,10 +659,113 @@ portfolioView={series:selectedSeries,dpr,xFor,yFor,tsFor:x=>xMin+(x-padL)/plotW*
   period:portfolioPeriod,left:padL,right:w-padR,top:padT,bottom:h-padB};
 }
 
+const heatMoneyFormat=new Intl.NumberFormat('en-US',{useGrouping:false,minimumFractionDigits:2,maximumFractionDigits:2});
+const heatPointsFormat=new Intl.NumberFormat('de-DE',{useGrouping:'always',maximumFractionDigits:0});
+function heatDatedQuotes(values,dates){
+  const quotes=new Map();
+  for(let i=0;i<values.length;i++){
+    const date=dates[i], value=Number(values[i]);
+    if(typeof date==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(date)&&Number.isFinite(value)&&value>0)quotes.set(date,value);
+  }
+  return [...quotes].map(([date,value])=>({date,value})).sort((a,b)=>a.date.localeCompare(b.date));
+}
+function heatRateBefore(quotes,date){
+  if(!quotes.length)return null;
+  let lo=0,hi=quotes.length;
+  while(lo<hi){
+    const mid=(lo+hi)>>1;
+    if(quotes[mid].date<=date)lo=mid+1;else hi=mid;
+  }
+  const hit=quotes[lo-1];
+  return hit&&Date.parse(date)-Date.parse(hit.date)<=5*86400000?hit.value:null;
+}
+function heatBackDate(day,months=0,days=0){
+  const [y,m,d]=day.split('-').map(Number);
+  const target=new Date(Date.UTC(y,m-1-months,1));
+  const lastDay=new Date(Date.UTC(target.getUTCFullYear(),target.getUTCMonth()+1,0)).getUTCDate();
+  target.setUTCDate(Math.min(lastDay,d)-days);
+  return target.toISOString().slice(0,10);
+}
+function heatIndexSlice(quotes,period){
+  if(period==='day')return quotes.slice(-2);
+  if(period==='ma200')return quotes.slice(-200);
+  const end=quotes.at(-1)?.date;
+  if(!end)return [];
+  const months={'1mo':1,'1y':12,'3y':36,'5y':60,'10y':120};
+  const since=period==='ytd'?end.slice(0,4)+'-01-01':period==='5d'?heatBackDate(end,0,7):heatBackDate(end,months[period]||0);
+  return quotes.filter(p=>p.date>=since);
+}
+function heatAssetSlice(asset,period){
+  if(period==='ma200')return heatDatedQuotes(asset.history_1y||[],asset.history_dates_1y||[]).slice(-200);
+  const raw=seriesDataForPeriod(asset,period==='day'?'5d':period);
+  const quotes=heatDatedQuotes(raw.values,raw.dates);
+  return period==='day'?quotes.slice(-2):quotes;
+}
+function heatMetric(quoted,period,convert){
+  const first=quoted[0],last=quoted.at(-1);
+  if(!first||!last||quoted.length<2)return null;
+  const end=convert(last);
+  let start;
+  if(period==='ma200'){
+    if(quoted.length!==200)return null;
+    const values=quoted.map(convert);
+    if(values.some(v=>!Number.isFinite(v)))return null;
+    start=values.reduce((sum,v)=>sum+v,0)/values.length;
+  }else start=convert(first);
+  if(!Number.isFinite(start)||!Number.isFinite(end)||start<=0||end<=0)return null;
+  return {percent:(end/start-1)*100,delta:end-start,end,date:last.date,startDate:first.date};
+}
+function heatSigned(value,format){
+  const shown=Number(format.formatToParts(Math.abs(value)).filter(p=>p.type!=='group').map(p=>p.value).join('').replace(',','.'));
+  return (shown===0?'':value>0?'+':'-')+format.format(Math.abs(value));
+}
+function heatEuroConverter(currency,fx){
+  if(currency==='EUR')return q=>q.value;
+  const supported={USD:['USD',1],USX:['USD',100],GBP:['GBP',1],GBp:['GBP',100],GBX:['GBP',100]};
+  const base=supported[currency];
+  if(!base)return ()=>null;
+  return q=>{
+    const rate=heatRateBefore(fx[base[0]],q.date);
+    return rate==null?null:q.value/base[1]/rate;
+  };
+}
+function heatModels(data,inputs,period){
+  const entries=inputs||{};
+  const index=heatDatedQuotes(entries.ndx?.values||[],entries.ndx?.dates||[]);
+  const fx={};
+  for(const name of ['USD','GBP'])fx[name]=heatDatedQuotes(entries[name]?.values||[],entries[name]?.dates||[]);
+  return (data.assets||[]).map(asset=>{
+    const points=asset.name==='Nasdaq 100';
+    const convert=points?q=>q.value:heatEuroConverter(asset.currency,fx);
+    const metric=p=>heatMetric(points?heatIndexSlice(index,p):heatAssetSlice(asset,p),p,convert);
+    return {asset,points,main:metric(period),ytd:metric('ytd'),year:metric('1y')};
+  }).sort((a,b)=>(b.main?.percent??-Infinity)-(a.main?.percent??-Infinity));
+}
+function renderHeatmap(data,inputs){
+  if(!data)return;
+  const models=heatModels(data,inputs,heatPeriod);
+  const maxAbs=Math.max(...models.map(x=>Math.abs(x.main?.percent||0)),1);
+  document.getElementById('heatSourceNote').textContent=heatPeriod==='ma200'
+    ?'Abstand des letzten Stands zum Durchschnitt der letzten 200 Kursbeobachtungen. Nasdaq 100 in Indexpunkten, Produkte in Euro.'
+    :'Nasdaq 100 in Indexpunkten. Produkte in Euro; Fremdwährungskurse werden zum jeweiligen Kursdatum umgerechnet.';
+  heat.innerHTML=models.map(x=>{
+    const a=x.asset,m=x.main,p=m?.percent??null,ytd=x.ytd?.percent??null,y1=x.year?.percent??null;
+    const factor=Math.abs(p||0)/maxAbs;
+    const colSpan=4+Math.round(factor*2), h=Math.round(118+factor*44);
+    const titleSize=Math.round(16+factor*4), valueSize=Math.round(21+factor*8), detailSize=Math.round(13+factor*2);
+    const unit=x.points?' Indexpunkte':' €';
+    const format=x.points?heatPointsFormat:heatMoneyFormat;
+    const source=x.points?'Nasdaq-100 Price Index (^NDX)':a.symbol+(a.category==='Aktien'?' · ETF':'');
+    const hint=m?source+' · '+m.startDate+' bis '+m.date:source;
+    const endText=m?heatSigned(m.delta,format)+(x.points?'':unit)+' auf '+format.format(m.end)+unit:'';
+    return `<div class="tile ${heatClass(p)}" style="--heat-columns:${colSpan};min-height:${h}px" title="${escapeHtml(hint)}"><div class="tname" style="font-size:${titleSize}px">${escapeHtml(a.name)}</div><div class="tpctRow">${m?`<div class="tpct" style="font-size:${valueSize}px">${heatSigned(p,heatMoneyFormat)} %</div><div class="heatMove">${endText}</div>`:'<div class="heatMissing">Kursänderung nicht verfügbar</div>'}</div><div class="ytd ${cls(ytd)}" style="font-size:${detailSize}px">YTD ${sign(ytd)}${fmt(ytd,'%')}</div><div class="ytd ${cls(y1)}" style="font-size:${detailSize}px">1 Jahr ${sign(y1)}${fmt(y1,'%')}</div></div>`;
+  }).join('');
+}
 async function load(){
 const [res,fundamentalsPayload]=await Promise.all([fetch('data/market_data.json?ts='+Date.now()),loadFundamentals()]);
 const data=await res.json();
 latestData=data;
+latestHeatInputs=data.heatmap_inputs||null;
 document.getElementById('updated').textContent='Zuletzt aktualisiert: '+(data.updated||'—');
 
 summary.innerHTML='';
@@ -681,14 +783,7 @@ const ma=a.ma200_diff_pct,arrow=ma==null?'':ma>=0?'▲ ':'▼ ',y1=perfByPeriod(
 rows.innerHTML+=`<tr><td><div class="name"><span class="badge">${a.short}</span><div>${a.name}<span class="isin">${a.isin||a.symbol}</span></div></div></td><td>${fmt(a.price,a.currency?' '+a.currency:'')}</td><td class="${cls(a.day_pct)}">${sign(a.day_pct)}${fmt(a.day_pct,'%')}</td><td class="${cls(a.ytd_pct)}">${sign(a.ytd_pct)}${fmt(a.ytd_pct,'%')}</td><td class="${cls(y1)}">${sign(y1)}${fmt(y1,'%')}</td><td class="${cls(ma)}">${arrow}${sign(ma)}${fmt(ma,'%')}</td></tr>`
 });
 
-heat.innerHTML='';
-let heatAssets=[...(data.assets||[])].map(a=>({asset:a,p:perfByPeriod(a,heatPeriod)})).sort((x,y)=>(y.p??-999)-(x.p??-999));
-let maxAbs=Math.max(...heatAssets.map(x=>Math.abs(x.p||0)),1);
-heatAssets.forEach(x=>{
-let a=x.asset,p=x.p,y1=perfByPeriod(a,'1y'),factor=Math.abs(p||0)/maxAbs;
-let colSpan=Math.max(2,Math.round(2+factor*4)),h=Math.round(118+factor*44),titleSize=Math.round(13+factor*5),valueSize=Math.round(22+factor*14),detailSize=Math.round(11+factor*2);
-heat.innerHTML+=`<div class="tile ${heatClass(p)}" style="grid-column:span ${colSpan};min-height:${h}px"><div class="tname" style="font-size:${titleSize}px">${a.name}</div><div class="tpctRow"><div class="tpct" style="font-size:${valueSize}px">${sign(p)}${fmt(p,'%')}</div><div class="absoluteValue" style="font-size:${Math.max(13,Math.round(valueSize*.52))}px">${formatAbsoluteValue(a)}</div></div><div class="ytd ${cls(a.ytd_pct)}" style="font-size:${detailSize}px">YTD ${sign(a.ytd_pct)}${fmt(a.ytd_pct,'%')}</div><div class="ytd ${cls(y1)}" style="font-size:${detailSize}px">1 Jahr ${sign(y1)}${fmt(y1,'%')}</div></div>`
-});
+renderHeatmap(data,latestHeatInputs);
 
 charts.innerHTML='';
 (data.assets||[]).slice(0,6).forEach((a,i)=>{
@@ -806,7 +901,7 @@ document.addEventListener('keydown',event=>{if(event.key==='Escape'&&pinnedMetri
 
 load().catch(e=>{updated.textContent='Fehler beim Laden der Daten.';console.error(e)});
 document.getElementById('periodSelect').addEventListener('change',e=>{currentPeriod=e.target.value;load()});
-document.getElementById('heatPeriodSelect').addEventListener('change',e=>{heatPeriod=e.target.value;load()});
+document.getElementById('heatPeriodSelect').addEventListener('change',e=>{heatPeriod=e.target.value;renderHeatmap(latestData,latestHeatInputs)});
 document.getElementById('portfolioPeriodSelect').addEventListener('change',e=>{portfolioPeriod=e.target.value;drawPortfolioChart(latestData)});
 document.getElementById('portfolioLegend').addEventListener('click',e=>{
   const button=e.target.closest('button[data-series]');
