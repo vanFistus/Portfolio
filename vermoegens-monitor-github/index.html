@@ -50,6 +50,16 @@ table{width:100%;border-collapse:collapse}th{color:#b8c9dc;font-size:13px;text-a
 .heat .ytd,.heat .heatMissing{font-size:clamp(11px,.95vw,13px);line-height:13px;font-weight:750}
 .heat .heatMissing{color:#c1d0df}
 .heatSourceNote{color:#a7bbce;font-size:12px;padding:10px 16px 0;margin:0}
+@container(max-height:105px){
+  .heat .tile{grid-template-rows:14px minmax(0,1fr) 12px;gap:1px;padding:4px 7px}
+  .heat .tname{line-height:14px}
+  .heat .tpctRow{display:grid;align-content:center;row-gap:2px}
+  .heat .tpct{font-size:calc(13px + var(--heat-font-boost,0px) * .55);line-height:1.05}
+  .heat .heatMove{font-size:10px;line-height:1.08}
+  .heat .heatMove::before{content:none}
+  .heat .heatMeta{gap:4px}
+  .heat .heatMeta .ytd{font-size:9.5px;line-height:12px}
+}
 @media(max-width:965px){.heat{height:470px}}
 @media(max-width:620px){.heat{height:728px;padding:7px}}
 .g2{background:linear-gradient(135deg,#107a42,#063d23)}.g1{background:linear-gradient(135deg,#155d3a,#123623)}.r1{background:linear-gradient(135deg,#64313b,#3a1820)}.r2{background:linear-gradient(135deg,#8a2437,#44121d)}.neutral{background:linear-gradient(135deg,#2b3a4e,#182435)}
