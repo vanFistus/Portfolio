@@ -22,19 +22,29 @@
 table{width:100%;border-collapse:collapse}th{color:#b8c9dc;font-size:13px;text-align:right;padding:13px 14px;background:#0d1a2a}th:first-child{text-align:left}td{padding:13px 14px;border-top:1px solid rgba(91,126,160,.35);text-align:right;font-weight:750}td:first-child{text-align:left}
 .name{display:flex;gap:12px;align-items:center}.badge{width:28px;height:28px;border-radius:50%;background:var(--blue);display:grid;place-items:center;color:#001726;font-weight:900;font-size:12px;flex:none}.isin{display:block;color:#8fb1d0;font-size:12px;margin-top:3px;font-weight:600}
 .pos{color:var(--green)}.neg{color:var(--red)}.muted{color:var(--muted)}
-.heat{padding:18px;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:10px}
-.heat .tile{grid-column:span var(--heat-columns,4);min-width:0}
-.heat .tpctRow{display:flex;align-items:baseline;gap:7px;flex-wrap:wrap;margin-bottom:8px}
-.heat .heatMove{font-size:clamp(13px,1.3vw,17px);font-weight:800;white-space:nowrap;color:#f0f5fb}
-.heat .heatMove::before{content:'|';color:#b4c5d6;padding-right:7px}
-.heat .heatMissing{color:#c1d0df;font-size:13px;font-weight:600}
-.heatSourceNote{color:#a7bbce;font-size:12px;padding:12px 18px 0;margin:0}
-.tile{min-height:104px;border-radius:12px;padding:14px;border:1px solid rgba(255,255,255,.08)}.tile .tname{font-weight:900;margin-bottom:8px}.tile .tpct{font-size:26px;font-weight:950}.tile .ytd{font-size:14px;margin-top:6px}.g2{background:linear-gradient(135deg,#107a42,#063d23)}.g1{background:linear-gradient(135deg,#155d3a,#123623)}.r1{background:linear-gradient(135deg,#64313b,#3a1820)}.r2{background:linear-gradient(135deg,#8a2437,#44121d)}.neutral{background:linear-gradient(135deg,#2b3a4e,#182435)}
+.heat{padding:12px 16px 16px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:108px;gap:8px}
+.heat .tile{display:grid;grid-template-rows:15px minmax(0,1fr) 26px;gap:2px;min-width:0;padding:8px 10px;border:1px solid rgba(255,255,255,.10);border-radius:11px}
+.heat .tname{font-size:clamp(12px,1vw,14px);line-height:15px;font-weight:850;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.heat .tpctRow{display:flex;align-items:baseline;align-content:center;flex-wrap:wrap;column-gap:6px;row-gap:1px;min-width:0}
+.heat .tpct{font-size:clamp(16px,1.5vw,21px);line-height:1.04;font-weight:950;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.heat .heatMove{font-size:clamp(11px,1.02vw,14px);line-height:1.12;font-weight:800;min-width:0;max-width:100%;overflow-wrap:anywhere;color:#f0f5fb}
+.heat .heatMove::before{content:'|';color:#b4c5d6;padding-right:5px}
+.heat .ytd,.heat .heatMissing{font-size:clamp(11px,.95vw,13px);line-height:13px;font-weight:750}
+.heat .heatMissing{color:#c1d0df}
+.heatSourceNote{color:#a7bbce;font-size:12px;padding:10px 16px 0;margin:0}
+@media(max-width:965px){.heat{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:620px){
+  .heat{padding:10px;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:116px;gap:6px}
+  .heat .tile{padding:7px;grid-template-rows:15px minmax(0,1fr) 26px}
+  .heat .tpctRow{display:grid;align-content:center;row-gap:3px}
+  .heat .heatMove::before{content:none}
+}
+.g2{background:linear-gradient(135deg,#107a42,#063d23)}.g1{background:linear-gradient(135deg,#155d3a,#123623)}.r1{background:linear-gradient(135deg,#64313b,#3a1820)}.r2{background:linear-gradient(135deg,#8a2437,#44121d)}.neutral{background:linear-gradient(135deg,#2b3a4e,#182435)}
 .footer{text-align:center;color:var(--muted);font-size:13px;margin-top:16px}
 .legendItem{display:flex;align-items:center;gap:8px}.legendDot{width:13px;height:13px;border-radius:50%;display:inline-block}.legendPerf{font-weight:900}
 
 .metricTable{width:100%;table-layout:fixed}.metricTable th,.metricTable td{white-space:nowrap;text-align:center}.metricTable th:first-child,.metricTable td:first-child{width:18%;text-align:left}.metricTable th:not(:first-child),.metricTable td:not(:first-child){width:13.666%}.metric{display:inline-flex;align-items:center;gap:7px;justify-content:center}.metric.hasTooltip{cursor:help}.metric.hasTooltip:hover{filter:brightness(1.15)}.dot{width:10px;height:10px;border-radius:50%;display:inline-block;box-shadow:0 0 10px rgba(255,255,255,.12)}.dot.good{background:var(--green)}.dot.mid{background:#ffcc66}.dot.bad{background:var(--red)}.snapshot{padding:18px}.snapshotNote{padding:0 18px;margin:12px 0 0;color:var(--muted);font-size:13px;line-height:1.45}.snapshotRow{display:grid;grid-template-columns:minmax(110px,.65fr) minmax(0,1.35fr) minmax(0,1fr);gap:16px;align-items:start;padding:14px 4px;border-top:1px solid rgba(255,255,255,.07)}.snapshotRow:first-child{border-top:0}.marketName{font-weight:900}.snapshotLabel{color:var(--muted);font-size:12px;font-weight:700;margin-bottom:4px}.snapshotMeta{color:var(--muted);font-size:12px;line-height:1.4;margin-top:3px}.snapshotFact a{color:inherit;text-decoration:underline;text-underline-offset:2px}.snapshotFact+.snapshotFact{margin-top:5px}.fundamentalDate{font-size:13px;color:var(--muted);font-weight:700}.tpctRow{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}.absoluteValue{font-size:.53em;font-weight:800;color:rgba(255,255,255,.78);white-space:nowrap}#metricTooltip{position:fixed;z-index:99999;display:none;pointer-events:none;min-width:255px;max-width:390px;padding:12px 14px;background:#16283b;border:1px solid #45637f;border-radius:9px;color:#f4f7fb;font-size:12px;font-weight:500;line-height:1.5;box-shadow:0 10px 30px rgba(0,0,0,.45),0 0 0 1px rgba(255,255,255,.03)}#metricTooltip.pinned{pointer-events:auto;border-color:#66a3d2;box-shadow:0 12px 34px rgba(0,0,0,.55),0 0 0 1px rgba(102,163,210,.16)}#metricTooltip .tooltipSource{font-weight:700;color:#f4f7fb}#metricTooltip .tooltipSource a{color:#7ec8ff;text-decoration:underline;text-underline-offset:2px;font-weight:850;cursor:pointer}#metricTooltip .tooltipSource a:hover{text-decoration:underline}#metricTooltip .tooltipDetails{margin-top:8px;padding-top:8px;border-top:1px solid rgba(158,180,202,.2);color:#b8c9dc}#metricTooltip .tooltipDetails strong{color:#dce8f3} @media(max-width:760px){.snapshotRow{grid-template-columns:1fr;gap:8px}.metricTableWrap{overflow-x:auto}.metricTable{min-width:900px}}
-@media(max-width:1100px){.cards{grid-template-columns:1fr}.heat .tile{grid-column:span 6}}@media(max-width:620px){.wrap{padding:14px}.heat .tile{grid-column:span 12}.clock{display:none}h1{font-size:28px}}
+@media(max-width:1100px){.cards{grid-template-columns:1fr}}@media(max-width:620px){.wrap{padding:14px}.clock{display:none}h1{font-size:28px}}
 
 
 /* ================= INTERAKTIVER INDEX-VERGLEICH ================= */
@@ -136,7 +146,7 @@ table{width:100%;border-collapse:collapse}th{color:#b8c9dc;font-size:13px;text-a
     <ul class="marketStripItems" id="marketStripItems"></ul>
   </div>
 </section>
-<section class="panel"><h2 style="display:flex;justify-content:space-between;align-items:center"><span>PERFORMANCE HEATMAP</span><select id="heatPeriodSelect" style="background:#0b1726;color:white;border:1px solid #27435e;border-radius:8px;padding:6px 10px"><option value="day" selected>Tag</option><option value="5d">1 Woche</option><option value="1mo">1 Monat</option><option value="ytd">YTD</option><option value="1y">1 Jahr</option><option value="3y">3 Jahre</option><option value="5y">5 Jahre</option><option value="10y">10 Jahre</option><option value="ma200">200-Tage-Linie</option></select></h2><p class="heatSourceNote" id="heatSourceNote">Nasdaq 100 in Indexpunkten. Produkte in Euro; Fremdwährungskurse werden zum jeweiligen Kursdatum umgerechnet.</p><div class="heat" id="heat"></div></section>
+<section class="panel"><h2 style="display:flex;justify-content:space-between;align-items:center"><span>PERFORMANCE HEATMAP</span><select id="heatPeriodSelect" style="background:#0b1726;color:white;border:1px solid #27435e;border-radius:8px;padding:6px 10px"><option value="day" selected>Tag</option><option value="5d">1 Woche</option><option value="1mo">1 Monat</option><option value="ytd">YTD</option><option value="1y">1 Jahr</option><option value="3y">3 Jahre</option><option value="5y">5 Jahre</option><option value="10y">10 Jahre</option><option value="ma200">200-Tage-Linie</option></select></h2><p class="heatSourceNote" id="heatSourceNote">Nasdaq 100 in Punkten, Produkte in Euro. Die 200-Tage-Linie zeigt den Abstand zum Durchschnitt.</p><div class="heat" id="heat"></div></section>
 <section class="panel marketOverview"><h2>MARKTÜBERSICHT</h2><div class="marketTableWrap" role="region" aria-label="Kurstabelle" tabindex="0"><table><thead><tr><th>Name</th><th>ACT</th><th>Tag</th><th>YTD</th><th>1 Jahr</th><th>200 days</th></tr></thead><tbody id="rows"></tbody></table></div></section>
 </div>
 
@@ -732,7 +742,7 @@ function heatModels(data,inputs,period){
     const convert=points?q=>q.value:heatEuroConverter(asset.currency,fx);
     const metric=p=>heatMetric(points?heatIndexSlice(index,p):heatAssetSlice(asset,p),p,convert);
     return {asset,points,main:metric(period),ytd:metric('ytd'),year:metric('1y')};
-  }).sort((a,b)=>(b.main?.percent??-Infinity)-(a.main?.percent??-Infinity));
+  });
 }
 const marketStripUniverse=[
   {name:'S&P 500'},
@@ -779,21 +789,14 @@ function marketTableMetrics(asset,inputs){
 function renderHeatmap(data,inputs){
   if(!data)return;
   const models=heatModels(data,inputs,heatPeriod);
-  const maxAbs=Math.max(...models.map(x=>Math.abs(x.main?.percent||0)),1);
-  document.getElementById('heatSourceNote').textContent=heatPeriod==='ma200'
-    ?'Abstand des letzten Stands zum Durchschnitt der letzten 200 Kursbeobachtungen. Nasdaq 100 in Indexpunkten, Produkte in Euro.'
-    :'Nasdaq 100 in Indexpunkten. Produkte in Euro; Fremdwährungskurse werden zum jeweiligen Kursdatum umgerechnet.';
   heat.innerHTML=models.map(x=>{
     const a=x.asset,m=x.main,p=m?.percent??null,ytd=x.ytd?.percent??null,y1=x.year?.percent??null;
-    const factor=Math.abs(p||0)/maxAbs;
-    const colSpan=4+Math.round(factor*2), h=Math.round(118+factor*44);
-    const titleSize=Math.round(16+factor*4), valueSize=Math.round(21+factor*8), detailSize=Math.round(13+factor*2);
     const unit=x.points?' Indexpunkte':' €';
     const format=x.points?heatPointsFormat:heatMoneyFormat;
     const source=x.points?'Nasdaq-100 Price Index (^NDX)':a.symbol+(a.category==='Aktien'?' · ETF':'');
     const hint=m?source+' · '+m.startDate+' bis '+m.date:source;
     const endText=m?heatSigned(m.delta,format)+(x.points?'':unit)+' auf '+format.format(m.end)+unit:'';
-    return `<div class="tile ${heatClass(p)}" style="--heat-columns:${colSpan};min-height:${h}px" title="${escapeHtml(hint)}"><div class="tname" style="font-size:${titleSize}px">${escapeHtml(a.name)}</div><div class="tpctRow">${m?`<div class="tpct" style="font-size:${valueSize}px">${heatSigned(p,heatMoneyFormat)} %</div><div class="heatMove">${endText}</div>`:'<div class="heatMissing">Kursänderung nicht verfügbar</div>'}</div><div class="ytd ${cls(ytd)}" style="font-size:${detailSize}px">YTD ${sign(ytd)}${fmtMarket(ytd,'%')}</div><div class="ytd ${cls(y1)}" style="font-size:${detailSize}px">1 Jahr ${sign(y1)}${fmtMarket(y1,'%')}</div></div>`;
+    return `<div class="tile ${heatClass(p)}" title="${escapeHtml(hint)}"><div class="tname">${escapeHtml(a.name)}</div><div class="tpctRow">${m?`<div class="tpct">${heatSigned(p,heatMoneyFormat)} %</div><div class="heatMove">${endText}</div>`:'<div class="heatMissing">Kursänderung nicht verfügbar</div>'}</div><div class="heatMeta"><div class="ytd ${cls(ytd)}">YTD ${sign(ytd)}${fmtMarket(ytd,'%')}</div><div class="ytd ${cls(y1)}">1 Jahr ${sign(y1)}${fmtMarket(y1,'%')}</div></div></div>`;
   }).join('');
 }
 async function load(){
