@@ -1,16 +1,16 @@
 {
-  "updated": "21.12.2026",
+  "updated": "22.12.2026",
   "regions": [
     {
       "market": "USA",
       "pe": 26.8,
-      "forward_pe": 18.8,
+      "forward_pe": 18.9,
       "pb": 5.3,
       "dividend_yield": 1.1,
       "roe": 19.7,
       "earnings_growth": 20.4,
       "source": "iShares IVV: KGV/KBV/Div.; Forward-KGV: Yahoo Finance mit Provider-Fallback; ROE: KBV/KGV; State Street SPY / S&P 500 Index: EPS-Wachstum",
-      "as_of": "21.12.2026",
+      "as_of": "22.12.2026",
       "field_sources": {
         "pe": "iShares IVV",
         "pb": "iShares IVV",
@@ -23,9 +23,9 @@
         "pe": "Dec 18, 2026",
         "pb": "Dec 18, 2026",
         "dividend_yield": "Nov 30, 2026",
-        "forward_pe": "Dec 18 2026",
+        "forward_pe": "Dec 21 2026",
         "roe": "Dec 18, 2026",
-        "earnings_growth": "Dec 18 2026"
+        "earnings_growth": "Dec 21 2026"
       },
       "field_urls": {
         "pe": "https://www.ishares.com/us/products/239726/ishares-core-sp-500-etf",
@@ -53,22 +53,22 @@
         "pb_as_of": "Dec 18, 2026",
         "dividend_yield_as_of": "Nov 30, 2026",
         "earnings_growth": 20.4,
-        "earnings_growth_as_of": "Dec 18 2026",
+        "earnings_growth_as_of": "Dec 21 2026",
         "earnings_growth_source": "State Street SPY / S&P 500 Index",
-        "selected_forward_pe": 18.8,
+        "selected_forward_pe": 18.9,
         "selected_dividend_yield": 1.1
       }
     },
     {
       "market": "Europa",
       "pe": 18.4,
-      "forward_pe": 14.4,
+      "forward_pe": 14.5,
       "pb": 2.4,
       "dividend_yield": 3.3,
       "roe": 13.0,
       "earnings_growth": 13.8,
       "source": "iShares IEUR: KGV/KBV/Div.; Forward-KGV: Yahoo Finance mit Provider-Fallback; ROE: KBV/KGV; State Street SPEU / Europe Index: EPS-Wachstum",
-      "as_of": "21.12.2026",
+      "as_of": "22.12.2026",
       "field_sources": {
         "pe": "iShares IEUR",
         "pb": "iShares IEUR",
@@ -81,9 +81,9 @@
         "pe": "Dec 18, 2026",
         "pb": "Dec 18, 2026",
         "dividend_yield": "Nov 30, 2026",
-        "forward_pe": "Dec 18 2026",
+        "forward_pe": "Dec 21 2026",
         "roe": "Dec 18, 2026",
-        "earnings_growth": "Dec 18 2026"
+        "earnings_growth": "Dec 21 2026"
       },
       "field_urls": {
         "pe": "https://www.ishares.com/us/products/264617/ishares-core-msci-europe-etf",
@@ -111,22 +111,22 @@
         "pb_as_of": "Dec 18, 2026",
         "dividend_yield_as_of": "Nov 30, 2026",
         "earnings_growth": 13.8,
-        "earnings_growth_as_of": "Dec 18 2026",
+        "earnings_growth_as_of": "Dec 21 2026",
         "earnings_growth_source": "State Street SPEU / Europe Index",
-        "selected_forward_pe": 14.4,
+        "selected_forward_pe": 14.5,
         "selected_dividend_yield": 3.3
       }
     },
     {
       "market": "Emerging Markets",
       "pe": 17.0,
-      "forward_pe": 13.3,
+      "forward_pe": 13.4,
       "pb": 2.2,
       "dividend_yield": 2.5,
       "roe": 13.1,
-      "earnings_growth": 23.8,
+      "earnings_growth": 24.0,
       "source": "iShares IEMG: KGV/KBV/Div.; Forward-KGV: Yahoo Finance mit Provider-Fallback; ROE: KBV/KGV; State Street SPEM / Emerging Markets Index: EPS-Wachstum",
-      "as_of": "21.12.2026",
+      "as_of": "22.12.2026",
       "field_sources": {
         "pe": "iShares IEMG",
         "pb": "iShares IEMG",
@@ -139,9 +139,9 @@
         "pe": "Dec 18, 2026",
         "pb": "Dec 18, 2026",
         "dividend_yield": "Nov 30, 2026",
-        "forward_pe": "Dec 18 2026",
+        "forward_pe": "Dec 21 2026",
         "roe": "Dec 18, 2026",
-        "earnings_growth": "Dec 18 2026"
+        "earnings_growth": "Dec 21 2026"
       },
       "field_urls": {
         "pe": "https://www.ishares.com/us/products/244050/ishares-core-msci-emerging-markets-etf",
@@ -168,23 +168,23 @@
         "pe_as_of": "Dec 18, 2026",
         "pb_as_of": "Dec 18, 2026",
         "dividend_yield_as_of": "Nov 30, 2026",
-        "earnings_growth": 23.8,
-        "earnings_growth_as_of": "Dec 18 2026",
+        "earnings_growth": 24.0,
+        "earnings_growth_as_of": "Dec 21 2026",
         "earnings_growth_source": "State Street SPEM / Emerging Markets Index",
-        "selected_forward_pe": 13.3,
+        "selected_forward_pe": 13.4,
         "selected_dividend_yield": 2.5
       }
     },
     {
       "market": "China",
       "pe": 12.1,
-      "forward_pe": 10.4,
+      "forward_pe": 10.5,
       "pb": 1.5,
       "dividend_yield": 2.3,
       "roe": 12.3,
-      "earnings_growth": 12.6,
+      "earnings_growth": 12.7,
       "source": "iShares MCHI: KGV/KBV/Div.; Forward-KGV: Yahoo Finance mit Provider-Fallback; ROE: KBV/KGV; State Street GXC / S&P China BMI Index: EPS-Wachstum",
-      "as_of": "21.12.2026",
+      "as_of": "22.12.2026",
       "field_sources": {
         "pe": "iShares MCHI",
         "pb": "iShares MCHI",
@@ -197,9 +197,9 @@
         "pe": "Dec 18, 2026",
         "pb": "Dec 18, 2026",
         "dividend_yield": "Nov 30, 2026",
-        "forward_pe": "Dec 18 2026",
+        "forward_pe": "Dec 21 2026",
         "roe": "Dec 18, 2026",
-        "earnings_growth": "Dec 18 2026"
+        "earnings_growth": "Dec 21 2026"
       },
       "field_urls": {
         "pe": "https://www.ishares.com/us/products/239619/ishares-msci-china-etf",
@@ -226,10 +226,10 @@
         "pe_as_of": "Dec 18, 2026",
         "pb_as_of": "Dec 18, 2026",
         "dividend_yield_as_of": "Nov 30, 2026",
-        "earnings_growth": 12.6,
-        "earnings_growth_as_of": "Dec 18 2026",
+        "earnings_growth": 12.7,
+        "earnings_growth_as_of": "Dec 21 2026",
         "earnings_growth_source": "State Street GXC / S&P China BMI Index",
-        "selected_forward_pe": 10.4,
+        "selected_forward_pe": 10.5,
         "selected_dividend_yield": 2.3
       }
     },
@@ -242,7 +242,7 @@
       "roe": 14.6,
       "earnings_growth": 14.2,
       "source": "iShares INDA: KGV/KBV/Div.; Forward-KGV: Yahoo Finance mit Provider-Fallback; ROE: KBV/KGV; Morningstar / India Benchmark: EPS-Wachstum",
-      "as_of": "21.12.2026",
+      "as_of": "22.12.2026",
       "field_sources": {
         "pe": "iShares INDA",
         "pb": "iShares INDA",
@@ -257,7 +257,7 @@
         "dividend_yield": "NOV 30, 2026",
         "forward_pe": "NOV 30, 2026",
         "roe": "Dec 18, 2026",
-        "earnings_growth": "17/12/2026"
+        "earnings_growth": "18/12/2026"
       },
       "field_urls": {
         "pe": "https://www.ishares.com/us/products/239659/ishares-msci-india-etf",
@@ -285,7 +285,7 @@
         "pb_as_of": "Dec 18, 2026",
         "dividend_yield_as_of": "Nov 30, 2026",
         "earnings_growth": 14.2,
-        "earnings_growth_as_of": "17/12/2026",
+        "earnings_growth_as_of": "18/12/2026",
         "earnings_growth_source": "Morningstar / India Benchmark",
         "selected_forward_pe": 20.4,
         "selected_dividend_yield": 1.2
@@ -294,13 +294,13 @@
     {
       "market": "Japan",
       "pe": 17.9,
-      "forward_pe": 14.5,
+      "forward_pe": 14.7,
       "pb": 1.9,
       "dividend_yield": 3.9,
       "roe": 10.7,
       "earnings_growth": 14.3,
       "source": "iShares EWJ: KGV/KBV/Div.; Forward-KGV: Yahoo Finance mit Provider-Fallback; ROE: KBV/KGV; Morningstar / Japan Benchmark: EPS-Wachstum",
-      "as_of": "21.12.2026",
+      "as_of": "22.12.2026",
       "field_sources": {
         "pe": "iShares EWJ",
         "pb": "iShares EWJ",
@@ -313,7 +313,7 @@
         "pe": "Dec 18, 2026",
         "pb": "Dec 18, 2026",
         "dividend_yield": "Nov 30, 2026",
-        "forward_pe": "18 Dec 2026",
+        "forward_pe": "21 Dec 2026",
         "roe": "Dec 18, 2026",
         "earnings_growth": "16/12/2026"
       },
@@ -345,7 +345,7 @@
         "earnings_growth": 14.3,
         "earnings_growth_as_of": "16/12/2026",
         "earnings_growth_source": "Morningstar / Japan Benchmark",
-        "selected_forward_pe": 14.5,
+        "selected_forward_pe": 14.7,
         "selected_dividend_yield": 3.9
       }
     }
